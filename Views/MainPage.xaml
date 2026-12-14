@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SurfPlayer.Views.MainPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             xmlns:views="clr-namespace:SurfPlayer.Views"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+	<Grid>
+		<Grid x:Name="Host" />
+
+		<Grid x:Name="BusyOverlay" IsVisible="False" Background="#D90B0F1C">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer />
+			</Grid.GestureRecognizers>
+			<VerticalStackLayout VerticalOptions="Center" Padding="40,0" Spacing="16">
+				<Label x:Name="BusyText" TextColor="White" FontFamily="InterSemiBold" FontSize="15"
+				       HorizontalTextAlignment="Center" MaxLines="2" LineBreakMode="TailTruncation" />
+				<ProgressBar x:Name="BusyBar" ProgressColor="{DynamicResource Accent}" />
+				<Label Text="{svc:Tr 'অ্যাপ বন্ধ করবেন না'}" TextColor="#A0FFFFFF" FontSize="12.5" HorizontalTextAlignment="Center" />
+				<Button x:Name="BusyCancel" Text="{svc:Tr 'বাতিল'}" Style="{StaticResource GhostButton}" />
+			</VerticalStackLayout>
+		</Grid>
+
+		<Border x:Name="ToastBorder" IsVisible="False" VerticalOptions="Start" HorizontalOptions="Center"
+		        Margin="24,14,24,0" Padding="18,12" StrokeThickness="0" BackgroundColor="#F2121829">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="22" />
+			</Border.StrokeShape>
+			<Label x:Name="ToastLabel" TextColor="White" FontFamily="InterMedium" FontSize="13.5"
+			       HorizontalTextAlignment="Center" MaxLines="2" />
+		</Border>
+
+		<views:MiniPlayerView x:Name="Mini" VerticalOptions="End" Margin="16,0,16,94" />
+
+		<Border x:Name="NavBar" VerticalOptions="End" Margin="16,0,16,14" Padding="6" HeightRequest="70"
+		        Style="{StaticResource Card}">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="30" />
+			</Border.StrokeShape>
+			<Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="2">
+				<ctl:NavItem x:Name="NavVideo" Grid.Column="0" Glyph="video" Title="{svc:Tr 'ভিডিও'}" />
+				<ctl:NavItem x:Name="NavAudio" Grid.Column="1" Glyph="audio" Title="{svc:Tr 'অডিও'}" />
+				<ctl:NavItem x:Name="NavConverter" Grid.Column="2" Glyph="convert" Title="{svc:Tr 'কনভার্টার'}" />
+				<ctl:NavItem x:Name="NavSettings" Grid.Column="3" Glyph="settings" Title="{svc:Tr 'সেটিংস'}" />
+			</Grid>
+		</Border>
+	</Grid>
+</ContentPage>

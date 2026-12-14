@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SurfPlayer.Views.EqualizerPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+	<Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12" Padding="16,16,16,0">
+
+		<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+			<ctl:IconButton Glyph="back" Clicked="OnBack" />
+			<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+				<Label Text="{svc:Tr 'ইকুয়ালাইজার'}" Style="{StaticResource LargeTitle}" FontSize="24" />
+				<Label x:Name="PresetNameLabel" Style="{StaticResource Caption}" />
+			</VerticalStackLayout>
+			<Switch x:Name="EnableSwitch" Grid.Column="2" VerticalOptions="Center" Toggled="OnEnableToggled" />
+		</Grid>
+
+		<Border Grid.Row="1" Style="{StaticResource Card}" Padding="0,8" HeightRequest="260" StrokeShape="RoundRectangle 24">
+			<GraphicsView x:Name="CurveView" StartInteraction="OnGraphStart" DragInteraction="OnGraphDrag"
+			              EndInteraction="OnGraphEnd" CancelInteraction="OnGraphCancel" />
+		</Border>
+
+		<Label Grid.Row="2" Text="Drag a point up or down to shape the sound" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+
+		<Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="8">
+			<Button x:Name="PresetsTab" Text="Presets" Clicked="OnPresetsTab" HeightRequest="44" Padding="0" />
+			<Button x:Name="ToneTab" Grid.Column="1" Text="Tone" Clicked="OnToneTab" HeightRequest="44" Padding="0" />
+		</Grid>
+
+		<ScrollView x:Name="PresetsPanel" Grid.Row="4" VerticalScrollBarVisibility="Never">
+			<VerticalStackLayout Spacing="12" Padding="0,0,0,32">
+				<FlexLayout x:Name="PresetFlex" Wrap="Wrap" />
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+					<Border StrokeThickness="1" Padding="14,0" HeightRequest="48" StrokeShape="RoundRectangle 16"
+					        Stroke="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}">
+						<Entry x:Name="NameEntry" Placeholder="{svc:Tr 'প্রিসেটের নাম'}" VerticalOptions="Center" />
+					</Border>
+					<Button Grid.Column="1" Text="{svc:Tr 'সেভ করুন'}" Clicked="OnSaveClicked" HeightRequest="48" />
+				</Grid>
+				<Button x:Name="DeleteButton" Text="{svc:Tr 'এই প্রিসেট মুছুন'}" Style="{StaticResource GhostButton}"
+				        Clicked="OnDeleteClicked" IsVisible="False" />
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<ScrollView x:Name="TonePanel" Grid.Row="4" IsVisible="False" VerticalScrollBarVisibility="Never">
+			<VerticalStackLayout Spacing="10" Padding="0,0,0,32">
+				<Border Style="{StaticResource Card}" Padding="16,12">
+					<VerticalStackLayout Spacing="6">
+						<Grid ColumnDefinitions="*,Auto">
+							<Label Text="{svc:Tr 'বাস'}" Style="{StaticResource BodyMedium}" />
+							<Label x:Name="BassLabel" Grid.Column="1" FontFamily="InterSemiBold" TextColor="{DynamicResource Primary}" />
+						</Grid>
+						<Slider x:Name="BassSlider" Minimum="-12" Maximum="12" ValueChanged="OnBassChanged"
+						        MinimumTrackColor="{DynamicResource Primary}" ThumbColor="{DynamicResource Primary}" />
+					</VerticalStackLayout>
+				</Border>
+				<Border Style="{StaticResource Card}" Padding="16,12">
+					<VerticalStackLayout Spacing="6">
+						<Grid ColumnDefinitions="*,Auto">
+							<Label Text="Vocals" Style="{StaticResource BodyMedium}" />
+							<Label x:Name="VocalLabel" Grid.Column="1" FontFamily="InterSemiBold" TextColor="{DynamicResource Primary}" />
+						</Grid>
+						<Slider x:Name="VocalSlider" Minimum="-12" Maximum="12" ValueChanged="OnVocalChanged"
+						        MinimumTrackColor="{DynamicResource Primary}" ThumbColor="{DynamicResource Primary}" />
+					</VerticalStackLayout>
+				</Border>
+				<Border Style="{StaticResource Card}" Padding="16,12">
+					<VerticalStackLayout Spacing="6">
+						<Grid ColumnDefinitions="*,Auto">
+							<Label Text="{svc:Tr 'ট্রেবল'}" Style="{StaticResource BodyMedium}" />
+							<Label x:Name="TrebleLabel" Grid.Column="1" FontFamily="InterSemiBold" TextColor="{DynamicResource Primary}" />
+						</Grid>
+						<Slider x:Name="TrebleSlider" Minimum="-12" Maximum="12" ValueChanged="OnTrebleChanged"
+						        MinimumTrackColor="{DynamicResource Primary}" ThumbColor="{DynamicResource Primary}" />
+					</VerticalStackLayout>
+				</Border>
+				<Border Style="{StaticResource Card}" Padding="16,12">
+					<VerticalStackLayout Spacing="6">
+						<Grid ColumnDefinitions="*,Auto">
+							<Label Text="Volume boost" Style="{StaticResource BodyMedium}" />
+							<Label x:Name="PreampLabel" Grid.Column="1" FontFamily="InterSemiBold" TextColor="{DynamicResource Primary}" />
+						</Grid>
+						<Slider x:Name="PreampSlider" Minimum="-20" Maximum="20" ValueChanged="OnPreampChanged"
+						        MinimumTrackColor="{DynamicResource Primary}" ThumbColor="{DynamicResource Primary}" />
+					</VerticalStackLayout>
+				</Border>
+				<Button Text="{svc:Tr 'রিসেট'}" Style="{StaticResource GhostButton}" Clicked="OnResetClicked" />
+				<Label Text="{svc:Tr 'ইকুয়ালাইজার অডিও প্লেয়ারে কাজ করে। চালু করলে সব গানে প্রযোজ্য হবে।'}" Style="{StaticResource Caption}" />
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</ContentPage>

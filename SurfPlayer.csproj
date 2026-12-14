@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-android</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>SurfPlayer</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<NoWarn>$(NoWarn);CA1416;CA1422;NU1903</NoWarn>
+		<Nullable>enable</Nullable>
+
+		<ApplicationTitle>Surf Player</ApplicationTitle>
+		<ApplicationId>com.surfplayer.localplayer</ApplicationId>
+		<ApplicationDisplayVersion>0.9.1</ApplicationDisplayVersion>
+		<ApplicationVersion>10</ApplicationVersion>
+
+		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='Release'">
+		<AndroidLinkMode>SdkOnly</AndroidLinkMode>
+		<RunAOTCompilation>false</RunAOTCompilation>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<TieredPGO>false</TieredPGO>
+		<AndroidUseAapt2>true</AndroidUseAapt2>
+		<DebugSymbols>false</DebugSymbols>
+	</PropertyGroup>
+
+	<Import Project="signing.local.props" Condition="Exists('signing.local.props')" />
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.png" />
+		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#0E1326" BaseSize="168,168" />
+		<MauiImage Include="Resources\Images\logo.png" />
+		<MauiImage Include="Resources\Images\developer_profile.png" BaseSize="115,160" />
+		<MauiFont Include="Resources\Fonts\*" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
+		<PackageReference Include="LibVLCSharp" Version="3.10.2" />
+		<PackageReference Include="VideoLAN.LibVLC.Android" Version="3.6.5" />
+		<PackageReference Include="FFmpegKit.Net.FullGpl.Android" Version="8.1.*" />
+	</ItemGroup>
+
+</Project>

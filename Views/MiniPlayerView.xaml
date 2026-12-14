@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="SurfPlayer.Views.MiniPlayerView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             x:DataType="svc:AudioEngine"
+             IsVisible="{Binding HasMedia}">
+	<Border Style="{StaticResource Card}" Padding="10,8,8,8" HeightRequest="68">
+		<Border.StrokeShape>
+			<RoundRectangle CornerRadius="24" />
+		</Border.StrokeShape>
+		<Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4">
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" BackgroundColor="Transparent">
+				<Grid.GestureRecognizers>
+					<TapGestureRecognizer Tapped="OnOpenTapped" />
+				</Grid.GestureRecognizers>
+				<Border StrokeThickness="0" Background="{StaticResource ThumbGradient}"
+				        WidthRequest="46" HeightRequest="46" VerticalOptions="Center">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="14" />
+					</Border.StrokeShape>
+					<Grid>
+						<ctl:IconView Glyph="audio" IconColor="#66FFFFFF" WidthRequest="20" HeightRequest="20"
+						              HorizontalOptions="Center" VerticalOptions="Center" />
+						<Image Source="{Binding ArtSource}" Aspect="AspectFill" />
+					</Grid>
+				</Border>
+				<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+					<Label Text="{Binding Title}" Style="{StaticResource BodyMedium}" FontSize="14"
+					       MaxLines="1" LineBreakMode="TailTruncation" />
+					<Label Text="{Binding Subtitle}" Style="{StaticResource Caption}"
+					       MaxLines="1" LineBreakMode="TailTruncation" />
+				</VerticalStackLayout>
+			</Grid>
+			<ctl:IconButton Grid.Column="1" IsAccent="True" Glyph="{Binding PlayGlyph}"
+			                Command="{Binding TogglePlayPauseCommand}" WidthRequest="44" HeightRequest="44"
+			                IconSize="20" VerticalOptions="Center" />
+			<ctl:IconButton Grid.Column="2" Glyph="next" Command="{Binding NextTrackCommand}"
+			                WidthRequest="40" HeightRequest="40" VerticalOptions="Center" />
+			<ctl:IconButton Grid.Column="3" Glyph="close" Command="{Binding CloseCommand}"
+			                WidthRequest="36" HeightRequest="36" VerticalOptions="Center" />
+		</Grid>
+	</Border>
+</ContentView>

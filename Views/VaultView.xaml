@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="SurfPlayer.Views.VaultView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:vm="clr-namespace:SurfPlayer.ViewModels"
+             xmlns:models="clr-namespace:SurfPlayer.Models"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             x:DataType="vm:VaultViewModel">
+
+	<ContentView.Resources>
+		<Style x:Key="KeyStyle" TargetType="Border">
+			<Setter Property="WidthRequest" Value="76" />
+			<Setter Property="HeightRequest" Value="76" />
+			<Setter Property="StrokeThickness" Value="1" />
+			<Setter Property="HorizontalOptions" Value="Center" />
+			<Setter Property="VerticalOptions" Value="Center" />
+			<Setter Property="Background" Value="{AppThemeBinding Light={StaticResource SurfaceBrushLight}, Dark={StaticResource SurfaceBrushDark}}" />
+			<Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+			<Setter Property="StrokeShape">
+				<Setter.Value>
+					<RoundRectangle CornerRadius="38" />
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<DataTemplate x:Key="VaultRow" x:DataType="vm:VaultItemVm">
+			<ctl:LongPressGrid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="4,8,0,8" BackgroundColor="Transparent"
+			                   TapCommand="{Binding PlayCommand}" LongPressCommand="{Binding LongPressCommand}">
+				<Border StrokeThickness="0" Background="{StaticResource ThumbGradient}"
+				        WidthRequest="104" HeightRequest="62" VerticalOptions="Center" InputTransparent="True">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="10" />
+					</Border.StrokeShape>
+					<Grid>
+						<ctl:IconView Glyph="{Binding Glyph}" IconColor="#66FFFFFF" WidthRequest="22" HeightRequest="22"
+						              HorizontalOptions="Center" VerticalOptions="Center" />
+						<Image Source="{Binding Thumbnail}" Aspect="AspectFill" />
+						<Border HorizontalOptions="End" VerticalOptions="End" Margin="0,0,5,5" Padding="6,2"
+						        BackgroundColor="#99000000" StrokeThickness="0">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="6" />
+							</Border.StrokeShape>
+							<Label Text="{Binding DurationText}" FontFamily="InterSemiBold" FontSize="10" TextColor="White" />
+						</Border>
+						<ProgressBar Progress="{Binding Progress}" IsVisible="{Binding HasProgress}"
+						             ProgressColor="{DynamicResource Accent}" VerticalOptions="End" />
+					</Grid>
+				</Border>
+				<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3" InputTransparent="True">
+					<Label Text="{Binding Title}" Style="{StaticResource BodyMedium}" FontSize="14" MaxLines="2" LineBreakMode="TailTruncation" />
+					<Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" MaxLines="1" LineBreakMode="TailTruncation" />
+				</VerticalStackLayout>
+				<Grid Grid.Column="2" WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+					<ctl:IconButton Glyph="more" WidthRequest="40" HeightRequest="40" Command="{Binding MenuCommand}"
+					                IsVisible="{Binding ShowMenuButton}" />
+					<ctl:IconView Glyph="{Binding CheckGlyph}" IconColor="{DynamicResource Primary}" WidthRequest="26" HeightRequest="26"
+					              IsVisible="{Binding InSelectMode}" InputTransparent="True" />
+				</Grid>
+			</ctl:LongPressGrid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="PickRow" x:DataType="vm:PickRowVm">
+			<Border StrokeThickness="0" BackgroundColor="Transparent" Padding="4,8" Margin="0">
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+					<Grid.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding ToggleCommand}" />
+					</Grid.GestureRecognizers>
+					<Border StrokeThickness="0" Background="{StaticResource ThumbGradient}"
+					        WidthRequest="104" HeightRequest="62" VerticalOptions="Center">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="10" />
+						</Border.StrokeShape>
+						<Grid>
+							<ctl:IconView Glyph="play" IconColor="#66FFFFFF" WidthRequest="20" HeightRequest="20"
+							              HorizontalOptions="Center" VerticalOptions="Center" />
+							<Image Source="{Binding Thumbnail}" Aspect="AspectFill" />
+						</Grid>
+					</Border>
+					<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+						<Label Text="{Binding Title}" Style="{StaticResource BodyMedium}" FontSize="14"
+						       MaxLines="2" LineBreakMode="TailTruncation" />
+						<Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" MaxLines="1" LineBreakMode="TailTruncation" />
+					</VerticalStackLayout>
+					<Border Grid.Column="2" WidthRequest="28" HeightRequest="28" VerticalOptions="Center" StrokeThickness="2"
+					        Stroke="{DynamicResource Primary}" BackgroundColor="Transparent">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="14" />
+						</Border.StrokeShape>
+						<Border.Triggers>
+							<DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+								<Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+								<Setter Property="StrokeThickness" Value="0" />
+							</DataTrigger>
+						</Border.Triggers>
+						<ctl:IconView Glyph="check" IconColor="White" WidthRequest="16" HeightRequest="16"
+						              HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsSelected}" />
+					</Border>
+				</Grid>
+			</Border>
+		</DataTemplate>
+	</ContentView.Resources>
+
+	<Grid>
+
+		<ScrollView IsVisible="{Binding ShowPad}" VerticalScrollBarVisibility="Never">
+			<VerticalStackLayout Padding="24,84,24,130" Spacing="18" HorizontalOptions="Center" WidthRequest="320">
+				<Border StrokeThickness="0" Background="{DynamicResource AccentGradient}"
+				        WidthRequest="80" HeightRequest="80" HorizontalOptions="Center">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="28" />
+					</Border.StrokeShape>
+					<ctl:IconView Glyph="vault" IconColor="White" WidthRequest="34" HeightRequest="34"
+					              HorizontalOptions="Center" VerticalOptions="Center" />
+				</Border>
+				<Label Text="{Binding PadTitle}" Style="{StaticResource LargeTitle}" FontSize="22"
+				       HorizontalTextAlignment="Center" />
+				<Label Text="{Binding PadMessage}" Style="{StaticResource Caption}" FontSize="13.5"
+				       HorizontalTextAlignment="Center" MinimumHeightRequest="20" />
+
+				<HorizontalStackLayout HorizontalOptions="Center" Spacing="14" Margin="0,4,0,8"
+				                       BindableLayout.ItemsSource="{Binding Dots}">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="models:ChipVm">
+							<Border WidthRequest="16" HeightRequest="16" StrokeThickness="2" Stroke="{DynamicResource Primary}"
+							        BackgroundColor="Transparent">
+								<Border.StrokeShape>
+									<RoundRectangle CornerRadius="8" />
+								</Border.StrokeShape>
+								<Border.Triggers>
+									<DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+										<Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+									</DataTrigger>
+								</Border.Triggers>
+							</Border>
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</HorizontalStackLayout>
+
+				<Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,*,*" RowSpacing="14" ColumnSpacing="14">
+					<Border Grid.Row="0" Grid.Column="0" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="1" />
+						</Border.GestureRecognizers>
+						<Label Text="1" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="0" Grid.Column="1" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="2" />
+						</Border.GestureRecognizers>
+						<Label Text="2" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="0" Grid.Column="2" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="3" />
+						</Border.GestureRecognizers>
+						<Label Text="3" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="1" Grid.Column="0" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="4" />
+						</Border.GestureRecognizers>
+						<Label Text="4" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="1" Grid.Column="1" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="5" />
+						</Border.GestureRecognizers>
+						<Label Text="5" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="1" Grid.Column="2" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="6" />
+						</Border.GestureRecognizers>
+						<Label Text="6" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="2" Grid.Column="0" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="7" />
+						</Border.GestureRecognizers>
+						<Label Text="7" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="2" Grid.Column="1" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="8" />
+						</Border.GestureRecognizers>
+						<Label Text="8" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="2" Grid.Column="2" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="9" />
+						</Border.GestureRecognizers>
+						<Label Text="9" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<Border Grid.Row="3" Grid.Column="1" Style="{StaticResource KeyStyle}">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding DigitCommand}" CommandParameter="0" />
+						</Border.GestureRecognizers>
+						<Label Text="0" FontFamily="InterSemiBold" FontSize="26" HorizontalOptions="Center" VerticalOptions="Center" />
+					</Border>
+					<ctl:IconButton Grid.Row="3" Grid.Column="0" Glyph="shield" WidthRequest="76" HeightRequest="76" IconSize="28"
+					                IsVisible="{Binding ShowBiometricKey}" Command="{Binding BiometricCommand}"
+					                HorizontalOptions="Center" VerticalOptions="Center" />
+					<ctl:IconButton Grid.Row="3" Grid.Column="2" Glyph="backspace" WidthRequest="76" HeightRequest="76" IconSize="26"
+					                Command="{Binding BackspaceCommand}" HorizontalOptions="Center" VerticalOptions="Center" />
+				</Grid>
+
+				<Button Text="{svc:Tr 'বাতিল'}" Style="{StaticResource GhostButton}" Command="{Binding CancelPadCommand}"
+				        IsVisible="{Binding CanCancelPad}" />
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<Grid IsVisible="{Binding ShowVault}" RowDefinitions="Auto,*">
+			<Grid Padding="68,16,14,6" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+				<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+					<Label Text="{svc:Tr 'প্রাইভেট ভল্ট'}" Style="{StaticResource LargeTitle}" />
+					<Label Text="{Binding CountText}" Style="{StaticResource Caption}" />
+				</VerticalStackLayout>
+				<HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+					<ctl:IconButton Glyph="plus" Command="{Binding OpenPickerCommand}" />
+					<ctl:IconButton Glyph="settings" Command="{Binding OpenSettingsCommand}" />
+					<ctl:IconButton Glyph="vault" IsActive="True" Command="{Binding LockButtonCommand}" />
+				</HorizontalStackLayout>
+			</Grid>
+
+			<Grid IsVisible="{Binding IsSelecting}" Padding="14,16,14,6" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12"
+			      Background="{DynamicResource PageBg}">
+				<ctl:IconButton Glyph="close" Command="{Binding CloseSelectCommand}" />
+				<Label Grid.Column="1" Text="{Binding SelectText}" Style="{StaticResource Section}" VerticalOptions="Center" />
+				<ctl:IconButton Grid.Column="2" Glyph="box_check" Command="{Binding SelectAllCommand}" />
+			</Grid>
+
+			<CollectionView Grid.Row="1" ItemsSource="{Binding VaultItems}" ItemTemplate="{StaticResource VaultRow}"
+			                Margin="12,0" SelectionMode="None">
+				<CollectionView.Footer>
+					<BoxView HeightRequest="190" Color="Transparent" />
+				</CollectionView.Footer>
+			</CollectionView>
+
+			<VerticalStackLayout Grid.Row="1" IsVisible="{Binding IsEmpty}" VerticalOptions="Center" Spacing="14"
+			                     Padding="40,0,40,100">
+				<Border StrokeThickness="0" WidthRequest="84" HeightRequest="84" HorizontalOptions="Center"
+				        BackgroundColor="{AppThemeBinding Light={StaticResource Surface2Light}, Dark={StaticResource Surface2Dark}}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="28" />
+					</Border.StrokeShape>
+					<ctl:IconView Glyph="vault" WidthRequest="34" HeightRequest="34"
+					              HorizontalOptions="Center" VerticalOptions="Center" />
+				</Border>
+				<Label Text="{svc:Tr 'ভল্ট খালি'}" Style="{StaticResource Section}" HorizontalOptions="Center" />
+				<Label Text="{svc:Tr 'ওপরের + চাপ দিয়ে ভিডিও যোগ করুন। ভিডিও গ্যালারি ও অন্য সব অ্যাপ থেকে লুকিয়ে যাবে।'}"
+				       Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+			</VerticalStackLayout>
+		</Grid>
+
+		<ctl:IconButton Glyph="back" HorizontalOptions="Start" VerticalOptions="Start" Margin="14,16,0,0" Clicked="OnBackClicked"
+		                IsVisible="{Binding ShowBack}" />
+
+		<Border Style="{StaticResource Card}" Padding="12,10" VerticalOptions="End" Margin="14,0,14,104" IsVisible="{Binding IsSelecting}">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="24" />
+			</Border.StrokeShape>
+			<Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+				<Button Text="{svc:Tr 'ফিরিয়ে আনুন'}" Command="{Binding RestoreSelectedCommand}" IsEnabled="{Binding HasSelection}" />
+				<Button Grid.Column="1" Text="{svc:Tr 'চিরতরে মুছুন'}" Style="{StaticResource GhostButton}"
+				        Command="{Binding DeleteSelectedCommand}" IsEnabled="{Binding HasSelection}" />
+			</Grid>
+		</Border>
+
+		<Grid IsVisible="{Binding IsPickerOpen}" RowDefinitions="Auto,Auto,*,Auto"
+		      Background="{AppThemeBinding Light={StaticResource PageBgLight}, Dark={StaticResource PageBgDark}}">
+			<Grid Padding="14,16,20,8" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+				<ctl:IconButton Glyph="close" Command="{Binding ClosePickerCommand}" />
+				<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+					<Label Text="{svc:Tr 'ভল্টে যোগ করুন'}" Style="{StaticResource Section}" />
+					<Label Text="{Binding PickSummary}" Style="{StaticResource Caption}" />
+				</VerticalStackLayout>
+			</Grid>
+			<FlexLayout Grid.Row="1" Margin="20,4,20,4" Wrap="Wrap" BindableLayout.ItemsSource="{Binding PickKindChips}"
+			            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" />
+			<CollectionView Grid.Row="2" ItemsSource="{Binding PickRows}" ItemTemplate="{StaticResource PickRow}"
+			                Margin="16,0" SelectionMode="None" />
+			<Button Grid.Row="3" Text="{svc:Tr 'ভল্টে সরান'}" Command="{Binding MoveSelectedCommand}" IsEnabled="{Binding CanMove}"
+			        Margin="20,10,20,100" />
+		</Grid>
+
+		<BoxView Color="#A6000000" IsVisible="{Binding IsMenuOpen}">
+			<BoxView.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding CloseMenuCommand}" />
+			</BoxView.GestureRecognizers>
+		</BoxView>
+		<Border Style="{StaticResource Card}" Padding="22,18" VerticalOptions="End" Margin="14,0,14,104"
+		        IsVisible="{Binding IsMenuOpen}">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="28" />
+			</Border.StrokeShape>
+			<VerticalStackLayout Spacing="2">
+				<Label Text="{Binding MenuTitle}" Style="{StaticResource BodyMedium}" MaxLines="2" LineBreakMode="TailTruncation" Margin="0,0,0,6" />
+				<VerticalStackLayout BindableLayout.ItemsSource="{Binding MenuOptions}">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="models:ChipVm">
+							<Grid Padding="0,13">
+								<Grid.GestureRecognizers>
+									<TapGestureRecognizer Command="{Binding TapCommand}" />
+								</Grid.GestureRecognizers>
+								<Label Text="{Binding Label}" Style="{StaticResource BodyMedium}" FontFamily="InterMedium" />
+							</Grid>
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
+			</VerticalStackLayout>
+		</Border>
+
+		<BoxView Color="#A6000000" IsVisible="{Binding IsSettingsOpen}">
+			<BoxView.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding CloseSettingsCommand}" />
+			</BoxView.GestureRecognizers>
+		</BoxView>
+		<Border Style="{StaticResource Card}" Padding="22,18" VerticalOptions="End" Margin="14,0,14,104"
+		        IsVisible="{Binding IsSettingsOpen}">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="28" />
+			</Border.StrokeShape>
+			<VerticalStackLayout Spacing="14">
+				<Label Text="{svc:Tr 'ভল্ট সেটিংস'}" Style="{StaticResource Overline}" />
+				<Grid ColumnDefinitions="*,Auto" IsVisible="{Binding BiometricAvailable}">
+					<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+						<Label Text="{svc:Tr 'বায়োমেট্রিক দিয়ে খুলুন'}" Style="{StaticResource BodyMedium}" />
+						<Label Text="{svc:Tr 'ফিঙ্গারপ্রিন্ট বা ফেস'}" Style="{StaticResource Caption}" />
+					</VerticalStackLayout>
+					<Switch Grid.Column="1" IsToggled="{Binding BiometricEnabled, Mode=TwoWay}" />
+				</Grid>
+				<Button Text="{svc:Tr 'PIN বদলান'}" Style="{StaticResource GhostButton}" Command="{Binding ChangePinCommand}" />
+				<Button Text="{svc:Tr 'সব ভিডিও ফিরিয়ে আনুন'}" Style="{StaticResource GhostButton}" Command="{Binding RestoreAllCommand}" />
+			</VerticalStackLayout>
+		</Border>
+
+		<Grid IsVisible="{Binding IsBusy}" Background="#D90B0F1C">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer />
+			</Grid.GestureRecognizers>
+			<VerticalStackLayout VerticalOptions="Center" Padding="40,0" Spacing="16">
+				<Label Text="{Binding BusyText}" TextColor="White" FontFamily="InterSemiBold" FontSize="15"
+				       HorizontalTextAlignment="Center" MaxLines="2" LineBreakMode="TailTruncation" />
+				<ProgressBar Progress="{Binding BusyProgress}" ProgressColor="{DynamicResource Accent}" />
+				<Label Text="{svc:Tr 'অ্যাপ বন্ধ করবেন না'}" TextColor="#A0FFFFFF" FontSize="12.5" HorizontalTextAlignment="Center" />
+				<Button Text="{svc:Tr 'বাতিল'}" Style="{StaticResource GhostButton}" Command="{Binding CancelMoveCommand}" />
+			</VerticalStackLayout>
+		</Grid>
+	</Grid>
+</ContentView>

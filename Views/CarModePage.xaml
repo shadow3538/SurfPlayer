@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SurfPlayer.Views.CarModePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             x:DataType="svc:AudioEngine"
+             Background="#000000"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+	<Grid RowDefinitions="Auto,*,Auto,Auto" Padding="24,16,24,40" RowSpacing="24">
+		<Grid ColumnDefinitions="Auto,*">
+			<ctl:IconButton IsOverlay="True" Glyph="close" WidthRequest="64" HeightRequest="64" IconSize="30" Clicked="OnBack" />
+			<Label Grid.Column="1" Text="Car mode" TextColor="#99FFFFFF" FontSize="16" HorizontalOptions="End" VerticalOptions="Center" />
+		</Grid>
+
+		<VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="12">
+			<Label Text="{Binding Title}" TextColor="White" FontFamily="InterBold" FontSize="32" MaxLines="3"
+			       LineBreakMode="TailTruncation" HorizontalTextAlignment="Center" />
+			<Label Text="{Binding Subtitle}" TextColor="#B3FFFFFF" FontSize="19" MaxLines="1"
+			       LineBreakMode="TailTruncation" HorizontalTextAlignment="Center" />
+		</VerticalStackLayout>
+
+		<ProgressBar Grid.Row="2" Progress="{Binding Progress}" ProgressColor="{DynamicResource Accent}" HeightRequest="8" />
+
+		<Grid Grid.Row="3" ColumnDefinitions="*,*,*">
+			<ctl:IconButton IsOverlay="True" Glyph="prev" Command="{Binding PreviousTrackCommand}"
+			                WidthRequest="96" HeightRequest="96" IconSize="46" HorizontalOptions="Center" VerticalOptions="Center" />
+			<ctl:IconButton Grid.Column="1" IsAccent="True" Glyph="{Binding PlayGlyph}" Command="{Binding TogglePlayPauseCommand}"
+			                WidthRequest="128" HeightRequest="128" IconSize="60" HorizontalOptions="Center" VerticalOptions="Center" />
+			<ctl:IconButton Grid.Column="2" IsOverlay="True" Glyph="next" Command="{Binding NextTrackCommand}"
+			                WidthRequest="96" HeightRequest="96" IconSize="46" HorizontalOptions="Center" VerticalOptions="Center" />
+		</Grid>
+	</Grid>
+</ContentPage>

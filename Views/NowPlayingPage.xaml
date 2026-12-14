@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SurfPlayer.Views.NowPlayingPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:vm="clr-namespace:SurfPlayer.ViewModels"
+             xmlns:models="clr-namespace:SurfPlayer.Models"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             x:DataType="svc:AudioEngine"
+             Background="#0B0D12"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+
+	<ContentPage.Resources>
+		<DataTemplate x:Key="ThemeChip" x:DataType="models:ChipVm">
+			<Border StrokeThickness="0" Padding="16,9" Margin="0,0,8,8" Background="#26FFFFFF">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="18" />
+				</Border.StrokeShape>
+				<Border.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</Border.GestureRecognizers>
+				<Label Text="{Binding Label}" TextColor="White" FontFamily="InterSemiBold" FontSize="13" />
+				<Border.Triggers>
+					<DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+						<Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+					</DataTrigger>
+				</Border.Triggers>
+			</Border>
+		</DataTemplate>
+	</ContentPage.Resources>
+
+	<Grid x:Name="Root" Background="#0B0D12">
+
+		<Grid RowDefinitions="Auto,*,Auto" Padding="24,16,24,28">
+
+			<Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+				<ctl:IconButton IsOverlay="True" Glyph="down" Clicked="OnBack" />
+				<Label Grid.Column="1" Text="{svc:Tr 'এখন চলছে'}" Style="{StaticResource Overline}" TextColor="#B3FFFFFF"
+				       HorizontalOptions="Center" VerticalOptions="Center" />
+				<ctl:IconButton Grid.Column="2" IsOverlay="True" Glyph="palette" Clicked="OnThemeOpen" />
+				<ctl:IconButton Grid.Column="3" IsOverlay="True" Glyph="equalizer" Clicked="OnEqualizer" />
+				<ctl:IconButton Grid.Column="4" IsOverlay="True" Glyph="queue" Clicked="OnQueue" />
+			</Grid>
+
+			<GraphicsView x:Name="PlayerVisual" Grid.Row="1" Margin="0,8">
+				<GraphicsView.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TogglePlayPauseCommand}" />
+				</GraphicsView.GestureRecognizers>
+			</GraphicsView>
+
+			<VerticalStackLayout Grid.Row="2" Spacing="14">
+				<VerticalStackLayout Spacing="4">
+					<Label Text="{Binding Title}" TextColor="White" FontFamily="InterBold" FontSize="22" MaxLines="2"
+					       LineBreakMode="TailTruncation" />
+					<Label Text="{Binding Subtitle}" TextColor="#B3FFFFFF" FontSize="14" MaxLines="1"
+					       LineBreakMode="TailTruncation" />
+				</VerticalStackLayout>
+
+				<VerticalStackLayout Spacing="0">
+					<Slider x:Name="SeekSlider" Minimum="0" Maximum="1"
+					        MinimumTrackColor="White" MaximumTrackColor="#40FFFFFF" ThumbColor="White"
+					        DragStarted="OnSeekStarted" DragCompleted="OnSeekCompleted" ValueChanged="OnSeekChanged" />
+					<Grid ColumnDefinitions="*,*" Padding="6,0">
+						<Label Text="{Binding PositionText}" TextColor="#B3FFFFFF" FontSize="12.5" />
+						<Label Grid.Column="1" Text="{Binding LengthText}" TextColor="#B3FFFFFF" FontSize="12.5"
+						       HorizontalOptions="End" />
+					</Grid>
+				</VerticalStackLayout>
+
+				<Grid ColumnDefinitions="*,*,*,*,*" Margin="0,4,0,0">
+					<ctl:IconButton IsOverlay="True" Glyph="shuffle" IsActive="{Binding Shuffle}"
+					                Command="{Binding ToggleShuffleCommand}" HorizontalOptions="Center" VerticalOptions="Center" />
+					<ctl:IconButton Grid.Column="1" IsOverlay="True" Glyph="prev" Command="{Binding PreviousTrackCommand}"
+					                WidthRequest="54" HeightRequest="54" IconSize="24"
+					                HorizontalOptions="Center" VerticalOptions="Center" />
+					<ctl:IconButton Grid.Column="2" IsAccent="True" Glyph="{Binding PlayGlyph}"
+					                Command="{Binding TogglePlayPauseCommand}" WidthRequest="76" HeightRequest="76"
+					                IconSize="34" HorizontalOptions="Center" VerticalOptions="Center" />
+					<ctl:IconButton Grid.Column="3" IsOverlay="True" Glyph="next" Command="{Binding NextTrackCommand}"
+					                WidthRequest="54" HeightRequest="54" IconSize="24"
+					                HorizontalOptions="Center" VerticalOptions="Center" />
+					<ctl:IconButton Grid.Column="4" IsOverlay="True" Glyph="{Binding RepeatGlyph}" IsActive="{Binding RepeatActive}"
+					                Command="{Binding CycleRepeatCommand}" HorizontalOptions="Center" VerticalOptions="Center" />
+				</Grid>
+
+				<FlexLayout Wrap="Wrap" JustifyContent="Center">
+					<Border StrokeThickness="0" Padding="16,9" Margin="5,4" Background="#26FFFFFF">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="20" />
+						</Border.StrokeShape>
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding CycleSpeedCommand}" />
+						</Border.GestureRecognizers>
+						<Label Text="{Binding SpeedText}" TextColor="White" FontFamily="InterSemiBold" FontSize="13.5" />
+					</Border>
+					<Border StrokeThickness="0" Padding="16,9" Margin="5,4" Background="#26FFFFFF">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="20" />
+						</Border.StrokeShape>
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding CycleSleepCommand}" />
+						</Border.GestureRecognizers>
+						<HorizontalStackLayout Spacing="8">
+							<ctl:IconView Glyph="timer" IconColor="White" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+							<Label Text="{Binding SleepText}" TextColor="White" FontFamily="InterSemiBold" FontSize="13.5" />
+						</HorizontalStackLayout>
+					</Border>
+					<Border StrokeThickness="0" Padding="16,9" Margin="5,4" Background="#26FFFFFF" StrokeShape="RoundRectangle 20">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Tapped="OnLyricsOpen" />
+						</Border.GestureRecognizers>
+						<Label Text="Lyrics" TextColor="White" FontFamily="InterSemiBold" FontSize="13.5" />
+					</Border>
+					<Border StrokeThickness="0" Padding="16,9" Margin="5,4" Background="#26FFFFFF" StrokeShape="RoundRectangle 20">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Tapped="OnRingtone" />
+						</Border.GestureRecognizers>
+						<Label Text="Ringtone" TextColor="White" FontFamily="InterSemiBold" FontSize="13.5" />
+					</Border>
+					<Border StrokeThickness="0" Padding="16,9" Margin="5,4" Background="#26FFFFFF" StrokeShape="RoundRectangle 20">
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Tapped="OnCarMode" />
+						</Border.GestureRecognizers>
+						<Label Text="Car mode" TextColor="White" FontFamily="InterSemiBold" FontSize="13.5" />
+					</Border>
+					<Border StrokeThickness="0" Padding="16,9" Margin="5,4" Background="#26FFFFFF">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="20" />
+						</Border.StrokeShape>
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Tapped="OnCloseTapped" />
+						</Border.GestureRecognizers>
+						<Label Text="{svc:Tr 'বন্ধ করুন'}" TextColor="#FF8A9B" FontFamily="InterSemiBold" FontSize="13.5" />
+					</Border>
+				</FlexLayout>
+			</VerticalStackLayout>
+		</Grid>
+
+		<Grid x:Name="LyricsPanel" IsVisible="False" Background="#F20B0D12" RowDefinitions="Auto,*,Auto" Padding="20,16,20,24">
+			<Grid ColumnDefinitions="*,Auto">
+				<Label Text="{Binding Title}" TextColor="White" FontFamily="InterBold" FontSize="17" MaxLines="1"
+				       LineBreakMode="TailTruncation" VerticalOptions="Center" />
+				<ctl:IconButton Grid.Column="1" IsOverlay="True" Glyph="close" Clicked="OnLyricsClose" />
+			</Grid>
+			<CollectionView x:Name="LyricsList" Grid.Row="1" SelectionMode="None" Margin="0,12">
+				<CollectionView.ItemTemplate>
+					<DataTemplate x:DataType="svc:LyricLine">
+						<Label Text="{Binding Text}" TextColor="#80FFFFFF" FontSize="18" Padding="4,10" HorizontalTextAlignment="Center">
+							<Label.GestureRecognizers>
+								<TapGestureRecognizer Tapped="OnLyricTapped" />
+							</Label.GestureRecognizers>
+							<Label.Triggers>
+								<DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+									<Setter Property="TextColor" Value="White" />
+									<Setter Property="FontFamily" Value="InterBold" />
+								</DataTrigger>
+							</Label.Triggers>
+						</Label>
+					</DataTemplate>
+				</CollectionView.ItemTemplate>
+			</CollectionView>
+			<Label x:Name="NoLyricsLabel" Grid.Row="1" IsVisible="False" TextColor="#B3FFFFFF" HorizontalTextAlignment="Center"
+			       VerticalOptions="Center" Text="No lyrics found. Add an .lrc file for this song." />
+			<Button Grid.Row="2" Text="Add .lrc file" Clicked="OnAddLyrics" />
+		</Grid>
+
+		<BoxView x:Name="ThemeBackdrop" Color="#A6000000" IsVisible="False">
+			<BoxView.GestureRecognizers>
+				<TapGestureRecognizer Tapped="OnThemeClose" />
+			</BoxView.GestureRecognizers>
+		</BoxView>
+		<Border x:Name="ThemeSheet" IsVisible="False" StrokeThickness="0" Background="#F5121829" Padding="22,18"
+		        VerticalOptions="End" Margin="12,0,12,12">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="30" />
+			</Border.StrokeShape>
+			<ScrollView MaximumHeightRequest="520" VerticalScrollBarVisibility="Never">
+				<VerticalStackLayout Spacing="12">
+					<Label Text="{svc:Tr 'প্লেয়ার স্টাইল'}" TextColor="White" FontFamily="InterBold" FontSize="18" />
+					<FlexLayout x:Name="StyleFlex" Wrap="Wrap" BindableLayout.ItemTemplate="{StaticResource ThemeChip}" />
+				</VerticalStackLayout>
+			</ScrollView>
+		</Border>
+
+		<BoxView x:Name="QueueBackdrop" Color="#A6000000" IsVisible="False">
+			<BoxView.GestureRecognizers>
+				<TapGestureRecognizer Tapped="OnQueueClose" />
+			</BoxView.GestureRecognizers>
+		</BoxView>
+		<Border x:Name="QueueSheet" IsVisible="False" StrokeThickness="0" Background="#F5121829" Padding="18,16,18,8"
+		        VerticalOptions="End" Margin="12,0,12,12" HeightRequest="460">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="30" />
+			</Border.StrokeShape>
+			<Grid RowDefinitions="Auto,*" RowSpacing="8">
+				<Grid ColumnDefinitions="*,Auto">
+					<Label Text="{svc:Tr 'কিউ'}" TextColor="White" FontFamily="InterBold" FontSize="18" VerticalOptions="Center" />
+					<ctl:IconButton Grid.Column="1" IsOverlay="True" Glyph="close" WidthRequest="36" HeightRequest="36" Clicked="OnQueueClose" />
+				</Grid>
+				<CollectionView x:Name="QueueList" Grid.Row="1" SelectionMode="None">
+					<CollectionView.ItemTemplate>
+						<DataTemplate x:DataType="vm:QueueRowVm">
+							<Grid ColumnDefinitions="*,Auto" Padding="4,10" ColumnSpacing="10">
+								<Grid.GestureRecognizers>
+									<TapGestureRecognizer Command="{Binding TapCommand}" Tapped="OnQueueRowTapped" />
+								</Grid.GestureRecognizers>
+								<VerticalStackLayout Spacing="2">
+									<Label Text="{Binding Title}" TextColor="White" FontFamily="InterSemiBold" FontSize="14"
+									       MaxLines="1" LineBreakMode="TailTruncation">
+										<Label.Triggers>
+											<DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+												<Setter Property="TextColor" Value="{DynamicResource Accent}" />
+											</DataTrigger>
+										</Label.Triggers>
+									</Label>
+									<Label Text="{Binding Subtitle}" TextColor="#A0FFFFFF" FontSize="12.5"
+									       MaxLines="1" LineBreakMode="TailTruncation" />
+								</VerticalStackLayout>
+								<ctl:IconView Grid.Column="1" Glyph="play" IconColor="{DynamicResource Accent}"
+								              WidthRequest="18" HeightRequest="18" IsVisible="{Binding IsCurrent}" />
+							</Grid>
+						</DataTemplate>
+					</CollectionView.ItemTemplate>
+				</CollectionView>
+			</Grid>
+		</Border>
+	</Grid>
+</ContentPage>

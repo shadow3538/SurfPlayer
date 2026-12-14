@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="SurfPlayer.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:vm="clr-namespace:SurfPlayer.ViewModels"
+             xmlns:models="clr-namespace:SurfPlayer.Models"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             x:DataType="vm:SettingsViewModel">
+
+	<ContentView.Resources>
+		<Style x:Key="Row" TargetType="Grid">
+			<Setter Property="ColumnDefinitions" Value="*,Auto" />
+			<Setter Property="ColumnSpacing" Value="14" />
+			<Setter Property="Padding" Value="0,12" />
+		</Style>
+		<Style x:Key="Line" TargetType="BoxView">
+			<Setter Property="HeightRequest" Value="1" />
+			<Setter Property="Color" Value="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+		</Style>
+		<Style x:Key="GroupTitle" TargetType="Label" BasedOn="{StaticResource Overline}">
+			<Setter Property="Margin" Value="6,6,0,-8" />
+		</Style>
+		<Style x:Key="SegmentTrack" TargetType="Border">
+			<Setter Property="Padding" Value="3" />
+			<Setter Property="StrokeThickness" Value="1" />
+			<Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+		</Style>
+
+		<DataTemplate x:Key="Segment" x:DataType="models:ChipVm">
+			<Border FlexLayout.Grow="1" FlexLayout.Basis="0" StrokeThickness="0" Padding="4,9" StrokeShape="RoundRectangle 13"
+			        BackgroundColor="Transparent">
+				<Border.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</Border.GestureRecognizers>
+				<Label Text="{Binding Label}" FontFamily="InterSemiBold" FontSize="12.5" HorizontalTextAlignment="Center"
+				       MaxLines="1" LineBreakMode="TailTruncation">
+					<Label.Triggers>
+						<DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+							<Setter Property="TextColor" Value="White" />
+						</DataTrigger>
+					</Label.Triggers>
+				</Label>
+				<Border.Triggers>
+					<DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+						<Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+					</DataTrigger>
+				</Border.Triggers>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="StyleTile" x:DataType="vm:StyleTileVm">
+			<Border FlexLayout.Basis="50%" Padding="4" StrokeThickness="2" Stroke="Transparent" StrokeShape="RoundRectangle 22">
+				<Border.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</Border.GestureRecognizers>
+				<Border.Triggers>
+					<DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+						<Setter Property="Stroke" Value="{DynamicResource Accent}" />
+					</DataTrigger>
+				</Border.Triggers>
+				<VerticalStackLayout Spacing="6">
+					<Border StrokeThickness="0" StrokeShape="RoundRectangle 16" BackgroundColor="{Binding Background}" HeightRequest="106">
+						<GraphicsView Drawable="{Binding Preview}" InputTransparent="True" />
+					</Border>
+					<Label Text="{Binding Name}" FontFamily="InterSemiBold" FontSize="13" HorizontalTextAlignment="Center" />
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+		<DataTemplate x:Key="Cat1" x:DataType="vm:SettingsViewModel">
+			<VerticalStackLayout IsVisible="{Binding IsCat1}" Spacing="16">
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+					<ctl:IconButton Glyph="back" Command="{Binding CloseCategoryCommand}" />
+					<Label Grid.Column="1" Text="{svc:Tr 'সাধারণ'}" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
+				</Grid>
+				<Label Text="Appearance" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<VerticalStackLayout>
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="{svc:Tr 'থিম'}" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding ThemeChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'পুরো কালো (AMOLED)'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'ডার্ক থিমে ব্যাকগ্রাউন্ড একদম কালো'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding Amoled, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+					</VerticalStackLayout>
+				</Border>
+				<Label Text="Library" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<VerticalStackLayout>
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'গ্রিড লেআউট'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'নতুন তালিকা শুরুতে গ্রিডে দেখাবে'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding GridLayout, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'লুকানো ফোল্ডারও দেখাও'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'ফোল্ডারের ⋮ মেনু থেকে লুকানো ফোল্ডার আবার দেখানো যায়'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding ShowHiddenFolders, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+					</VerticalStackLayout>
+				</Border>
+				<Label Text="Files and backup" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16">
+					<VerticalStackLayout Spacing="10">
+						<Button Text="Find large and duplicate files" Command="{Binding OpenCleanerCommand}" />
+						<Button Text="Back up playlists and settings" Command="{Binding BackUpCommand}" />
+						<Button Text="Restore from a backup" Command="{Binding RestoreBackupCommand}" />
+						<Label Text="The backup is saved in Downloads. Vault files and lyrics are not included." Style="{StaticResource Caption}" />
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+		</DataTemplate>
+		<DataTemplate x:Key="Cat2" x:DataType="vm:SettingsViewModel">
+			<VerticalStackLayout IsVisible="{Binding IsCat2}" Spacing="16">
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+					<ctl:IconButton Glyph="back" Command="{Binding CloseCategoryCommand}" />
+					<Label Grid.Column="1" Text="{svc:Tr 'ভিডিও প্লেয়ার'}" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
+				</Grid>
+				<Label Text="Playback" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<VerticalStackLayout>
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'শেষ পজিশন মনে রাখো'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'যেখানে ছেড়েছিলেন সেখান থেকে চলবে'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding RememberPosition, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'ব্যাকগ্রাউন্ডে চালান'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'অ্যাপ থেকে বেরোলে শব্দ চলতে থাকবে, নোটিফিকেশন থেকে কন্ট্রোল'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding BackgroundPlay, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'অটো পিকচার-ইন-পিকচার'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'হোমে গেলে ছোট উইন্ডোতে চলবে'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding AutoPip, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+						<BoxView Style="{StaticResource Line}" />
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="{svc:Tr 'ডিকোডার'}" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding DecoderChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+							<Label Text="{Binding DecoderHint}" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+				<Label Text="Screen and buttons" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<VerticalStackLayout>
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="{svc:Tr 'প্লেয়ার খোলার অরিয়েন্টেশন'}" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding OrientationChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+						<BoxView Style="{StaticResource Line}" />
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="{svc:Tr 'কন্ট্রোল লুকিয়ে যাওয়ার সময়'}" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding HideChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'সিক বাটন (±১০ সেকেন্ড)'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'প্লে/পজের দুই পাশের আগানো-পেছানো বাটন'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding ShowSeekButtons, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'আগের/পরের ভিডিও বাটন'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'প্লে/পজের পাশের প্রিভিয়াস ও নেক্সট বাটন'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding ShowPrevNext, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+					</VerticalStackLayout>
+				</Border>
+				<Label Text="Gestures" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<VerticalStackLayout>
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="{svc:Tr 'ডাবল ট্যাপে সিক'}" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding DoubleTapChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'ব্রাইটনেস জেসচার'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'বাঁ পাশে ওপর-নিচ টানলে'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding GestureBrightness, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'ভলিউম জেসচার'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'ডান পাশে ওপর-নিচ টানলে'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding GestureVolume, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+						<BoxView Style="{StaticResource Line}" />
+						<Grid Style="{StaticResource Row}">
+							<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+								<Label Text="{svc:Tr 'সিক জেসচার'}" Style="{StaticResource BodyMedium}" />
+								<Label Text="{svc:Tr 'আড়াআড়ি টানলে'}" Style="{StaticResource Caption}" />
+							</VerticalStackLayout>
+							<Switch Grid.Column="1" IsToggled="{Binding GestureSeek, Mode=TwoWay}" VerticalOptions="Center" />
+						</Grid>
+					</VerticalStackLayout>
+				</Border>
+				<Label Text="Subtitles" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<VerticalStackLayout>
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="{svc:Tr 'সাবটাইটেলের সাইজ'}" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding SubSizeChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+						<BoxView Style="{StaticResource Line}" />
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="{svc:Tr 'সাবটাইটেলের রং'}" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding SubColorChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+
+						<BoxView Style="{StaticResource Line}" />
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="Subtitle position" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding SubPositionChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+
+						<BoxView Style="{StaticResource Line}" />
+						<VerticalStackLayout Padding="0,12" Spacing="10">
+							<Label Text="Subtitle background" Style="{StaticResource BodyMedium}" />
+							<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+								<FlexLayout BindableLayout.ItemsSource="{Binding SubBackgroundChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+							</Border>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+		</DataTemplate>
+		<DataTemplate x:Key="Cat3" x:DataType="vm:SettingsViewModel">
+			<VerticalStackLayout IsVisible="{Binding IsCat3}" Spacing="16">
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+					<ctl:IconButton Glyph="back" Command="{Binding CloseCategoryCommand}" />
+					<Label Grid.Column="1" Text="{svc:Tr 'অডিও'}" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
+				</Grid>
+				<Label Text="Player style" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="8">
+					<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding StyleTiles}" BindableLayout.ItemTemplate="{StaticResource StyleTile}" />
+				</Border>
+				<Label Text="Sound" Style="{StaticResource GroupTitle}" />
+				<Button Text="{svc:Tr 'ইকুয়ালাইজার খুলুন'}" Command="{Binding OpenEqualizerCommand}" />
+			</VerticalStackLayout>
+		</DataTemplate>
+		<DataTemplate x:Key="Cat4" x:DataType="vm:SettingsViewModel">
+			<VerticalStackLayout IsVisible="{Binding IsCat4}" Spacing="16">
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+					<ctl:IconButton Glyph="back" Command="{Binding CloseCategoryCommand}" />
+					<Label Grid.Column="1" Text="{svc:Tr 'সম্পর্কে'}" Style="{StaticResource LargeTitle}" VerticalOptions="Center" />
+				</Grid>
+			<Border Style="{StaticResource Card}" Padding="18">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="26" />
+				</Border.StrokeShape>
+				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+					<Image Source="logo.png" WidthRequest="64" HeightRequest="64" />
+					<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+						<Label Text="Surf Player" FontFamily="InterBold" FontSize="20" />
+						<Label Text="{Binding VersionText}" Style="{StaticResource Caption}" />
+					</VerticalStackLayout>
+				</Grid>
+			</Border>
+
+				<Border Style="{StaticResource Card}" Padding="18">
+					<VerticalStackLayout Spacing="14">
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+						<ctl:IconView Glyph="info" IconColor="{DynamicResource Primary}" WidthRequest="22" HeightRequest="22" />
+						<Label Grid.Column="1" Text="{Binding DeviceText}" Style="{StaticResource Caption}" FontSize="13.5" />
+					</Grid>
+					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+						<ctl:IconView Glyph="storage" IconColor="{DynamicResource Primary}" WidthRequest="22" HeightRequest="22" />
+						<Label Grid.Column="1" Text="{Binding DbInfo}" Style="{StaticResource Caption}" FontSize="13.5" />
+					</Grid>
+					</VerticalStackLayout>
+				</Border>
+				<Border Style="{StaticResource Card}" Padding="18">
+					<VerticalStackLayout Spacing="8">
+						<Border WidthRequest="108" HeightRequest="108" Padding="2" HorizontalOptions="Center"
+						        Stroke="{DynamicResource Primary}" StrokeThickness="2">
+							<Border.StrokeShape>
+								<Ellipse />
+							</Border.StrokeShape>
+							<Image Source="developer_profile.png" Aspect="AspectFill" WidthRequest="102" HeightRequest="102">
+								<Image.Clip>
+									<EllipseGeometry Center="51,51" RadiusX="51" RadiusY="51" />
+								</Image.Clip>
+							</Image>
+						</Border>
+						<Label Text="MD ABDUL MALEK" FontFamily="InterBold" FontSize="21" HorizontalTextAlignment="Center" />
+						<Label Text="SURF PLAYER DEVELOPER" FontFamily="InterSemiBold" FontSize="11" CharacterSpacing="2"
+						       TextColor="{DynamicResource Primary}" HorizontalTextAlignment="Center" />
+						<HorizontalStackLayout HorizontalOptions="Center" Spacing="10" Margin="0,8,0,0">
+							<Button Text="GitHub" Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/shadow3538" />
+							<Button Text="Facebook" Command="{Binding OpenLinkCommand}" CommandParameter="https://www.facebook.com/shadow.xxy" />
+						</HorizontalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+		</DataTemplate>
+	</ContentView.Resources>
+
+	<ScrollView VerticalScrollBarVisibility="Never">
+		<VerticalStackLayout x:Name="Host" Padding="20,16,20,200" Spacing="16">
+
+			<VerticalStackLayout IsVisible="{Binding IsMenu}" Spacing="12">
+				<Label Text="{svc:Tr 'সেটিংস'}" Style="{StaticResource LargeTitle}" />
+				<Border Style="{StaticResource Card}" Padding="18,6">
+					<VerticalStackLayout>
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="0,12" BackgroundColor="Transparent">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding OpenCategoryCommand}" CommandParameter="1" />
+						</Grid.GestureRecognizers>
+						<ctl:IconView Glyph="palette" IconColor="{DynamicResource Primary}" WidthRequest="24" HeightRequest="24" />
+						<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+							<Label Text="{svc:Tr 'সাধারণ'}" Style="{StaticResource BodyMedium}" />
+							<Label Text="{svc:Tr 'থিম, লিস্ট, লুকানো ফোল্ডার'}" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Label Grid.Column="2" Text="›" FontSize="22" VerticalOptions="Center" />
+					</Grid>
+					<BoxView HeightRequest="1"
+					         Color="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="0,12" BackgroundColor="Transparent">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding OpenCategoryCommand}" CommandParameter="2" />
+						</Grid.GestureRecognizers>
+						<ctl:IconView Glyph="play" IconColor="{DynamicResource Primary}" WidthRequest="24" HeightRequest="24" />
+						<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+							<Label Text="{svc:Tr 'ভিডিও প্লেয়ার'}" Style="{StaticResource BodyMedium}" />
+							<Label Text="{svc:Tr 'প্লেয়ার, ডিকোডার, জেসচার, সাবটাইটেল'}" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Label Grid.Column="2" Text="›" FontSize="22" VerticalOptions="Center" />
+					</Grid>
+					<BoxView HeightRequest="1"
+					         Color="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="0,12" BackgroundColor="Transparent">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding OpenCategoryCommand}" CommandParameter="3" />
+						</Grid.GestureRecognizers>
+						<ctl:IconView Glyph="headphones" IconColor="{DynamicResource Primary}" WidthRequest="24" HeightRequest="24" />
+						<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+							<Label Text="{svc:Tr 'অডিও'}" Style="{StaticResource BodyMedium}" />
+							<Label Text="{svc:Tr 'Player style, equalizer'}" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Label Grid.Column="2" Text="›" FontSize="22" VerticalOptions="Center" />
+					</Grid>
+					<BoxView HeightRequest="1"
+					         Color="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="0,12" BackgroundColor="Transparent">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding OpenBinCommand}" />
+						</Grid.GestureRecognizers>
+						<ctl:IconView Glyph="delete" IconColor="{DynamicResource Primary}" WidthRequest="24" HeightRequest="24" />
+						<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+							<Label Text="{svc:Tr 'রিসাইকেল বিন'}" Style="{StaticResource BodyMedium}" />
+							<Label Text="{svc:Tr 'মুছে ফেলা ফাইল ফেরত আনুন'}" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Label Grid.Column="2" Text="›" FontSize="22" VerticalOptions="Center" />
+					</Grid>
+					<BoxView HeightRequest="1"
+					         Color="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="0,12" BackgroundColor="Transparent">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding OpenCategoryCommand}" CommandParameter="4" />
+						</Grid.GestureRecognizers>
+						<ctl:IconView Glyph="info" IconColor="{DynamicResource Primary}" WidthRequest="24" HeightRequest="24" />
+						<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+							<Label Text="{svc:Tr 'সম্পর্কে'}" Style="{StaticResource BodyMedium}" />
+							<Label Text="{svc:Tr 'সংস্করণ ও ডিভাইস তথ্য'}" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Label Grid.Column="2" Text="›" FontSize="22" VerticalOptions="Center" />
+					</Grid>
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+
+		</VerticalStackLayout>
+	</ScrollView>
+</ContentView>

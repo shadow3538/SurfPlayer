@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SurfPlayer.Views.RingtoneCutPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+	<ScrollView>
+		<VerticalStackLayout Padding="20,16,20,40" Spacing="18">
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+				<ctl:IconButton Glyph="back" Clicked="OnBack" />
+				<Label Grid.Column="1" Text="Cut ringtone" Style="{StaticResource LargeTitle}" FontSize="24" VerticalOptions="Center" />
+			</Grid>
+			<Label x:Name="SongLabel" Style="{StaticResource BodyMedium}" MaxLines="2" LineBreakMode="TailTruncation" />
+
+			<Border Style="{StaticResource Card}" Padding="16">
+				<VerticalStackLayout Spacing="8">
+					<Label x:Name="StartLabel" Style="{StaticResource BodyMedium}" />
+					<Slider x:Name="StartSlider" ValueChanged="OnStartChanged" />
+					<Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+						<Button Text="- 1 s" Clicked="OnStartBack" />
+						<Button Grid.Column="1" Text="+ 1 s" Clicked="OnStartForward" />
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+
+			<Border Style="{StaticResource Card}" Padding="16">
+				<VerticalStackLayout Spacing="8">
+					<Label x:Name="EndLabel" Style="{StaticResource BodyMedium}" />
+					<Slider x:Name="EndSlider" ValueChanged="OnEndChanged" />
+					<Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+						<Button Text="- 1 s" Clicked="OnEndBack" />
+						<Button Grid.Column="1" Text="+ 1 s" Clicked="OnEndForward" />
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+
+			<Label x:Name="LengthInfo" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+			<Button x:Name="PreviewButton" Text="Play selection" Clicked="OnPreview" />
+			<Button x:Name="SaveButton" Text="Save and set as ringtone" Clicked="OnSave" />
+		</VerticalStackLayout>
+	</ScrollView>
+</ContentPage>

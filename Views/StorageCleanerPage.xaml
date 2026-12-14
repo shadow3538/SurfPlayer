@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SurfPlayer.Views.StorageCleanerPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             xmlns:views="clr-namespace:SurfPlayer.Views"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10" Padding="16,16,16,20">
+		<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+			<ctl:IconButton Glyph="back" Clicked="OnBack" />
+			<Label Grid.Column="1" Text="Free up space" Style="{StaticResource LargeTitle}" FontSize="24" VerticalOptions="Center" />
+		</Grid>
+		<Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+			<Button x:Name="LargeTab" Text="Large files" Clicked="OnLarge" />
+			<Button x:Name="DuplicateTab" Grid.Column="1" Text="Duplicates" Clicked="OnDuplicates" />
+		</Grid>
+		<Label x:Name="Status" Grid.Row="2" Style="{StaticResource Caption}" />
+		<CollectionView x:Name="Files" Grid.Row="3" SelectionMode="None">
+			<CollectionView.ItemTemplate>
+				<DataTemplate x:DataType="views:CleanerRow">
+					<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,8">
+						<CheckBox IsChecked="{Binding IsChecked}" CheckedChanged="OnChecked" VerticalOptions="Center" />
+						<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+							<Label Text="{Binding Title}" Style="{StaticResource BodyMedium}" MaxLines="1" LineBreakMode="TailTruncation" />
+							<Label Text="{Binding Detail}" Style="{StaticResource Caption}" MaxLines="2" />
+						</VerticalStackLayout>
+						<Label Grid.Column="2" Text="{Binding Size}" FontFamily="InterSemiBold" VerticalOptions="Center" />
+					</Grid>
+				</DataTemplate>
+			</CollectionView.ItemTemplate>
+		</CollectionView>
+		<Button x:Name="DeleteButton" Grid.Row="4" Text="Delete selected" Clicked="OnDelete" IsEnabled="False" />
+	</Grid>
+</ContentPage>

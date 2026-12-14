@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+	<item android:drawable="@color/surf_splash_bg" />
+	<item android:gravity="center" android:width="132dp" android:height="132dp" android:drawable="@drawable/splash_logo" />
+	<item android:gravity="center" android:top="220dp" android:width="200dp" android:height="80dp" android:drawable="@drawable/surf_wordmark" />
+</layer-list>

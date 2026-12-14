@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SurfPlayer.Views.RecycleBinPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:vm="clr-namespace:SurfPlayer.ViewModels"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             x:DataType="vm:RecycleBinViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+
+	<Grid RowDefinitions="Auto,Auto,*">
+		<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="20,16,20,8">
+			<ctl:IconButton Glyph="back" Command="{Binding BackCommand}" VerticalOptions="Center" />
+			<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+				<Label Text="{svc:Tr 'রিসাইকেল বিন'}" Style="{StaticResource LargeTitle}" />
+				<Label Text="{svc:Tr '৩০ দিন পর ফাইল নিজে থেকে মুছে যায়'}" Style="{StaticResource Caption}" />
+			</VerticalStackLayout>
+		</Grid>
+
+		<VerticalStackLayout Grid.Row="1" Padding="20,0" Spacing="8">
+			<Button Text="{svc:Tr 'অনুমতি দিন'}" Command="{Binding GrantAccessCommand}" IsVisible="{Binding NeedsAccess}" />
+			<Button Text="{svc:Tr 'বিন খালি করুন'}" Command="{Binding EmptyCommand}" IsVisible="{Binding HasItems}"
+			        Style="{StaticResource GhostButton}" />
+		</VerticalStackLayout>
+
+		<CollectionView Grid.Row="2" ItemsSource="{Binding Rows}" IsVisible="{Binding HasItems}" SelectionMode="None">
+			<CollectionView.ItemTemplate>
+				<DataTemplate x:DataType="vm:BinRowVm">
+					<Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="20,10,16,10">
+						<ctl:IconView Glyph="{Binding Glyph}" WidthRequest="28" HeightRequest="28" VerticalOptions="Center" />
+						<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+							<Label Text="{Binding Title}" Style="{StaticResource BodyMedium}" MaxLines="2" LineBreakMode="TailTruncation" />
+							<Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<ctl:IconButton Grid.Column="2" Glyph="restore" Command="{Binding RestoreCommand}" VerticalOptions="Center" />
+						<ctl:IconButton Grid.Column="3" Glyph="delete" Command="{Binding DeleteCommand}" VerticalOptions="Center" />
+					</Grid>
+				</DataTemplate>
+			</CollectionView.ItemTemplate>
+		</CollectionView>
+
+		<Label Grid.Row="2" Text="{svc:Tr 'বিন খালি'}" Style="{StaticResource Section}" IsVisible="{Binding IsEmpty}"
+		       HorizontalOptions="Center" VerticalOptions="Center" />
+	</Grid>
+</ContentPage>

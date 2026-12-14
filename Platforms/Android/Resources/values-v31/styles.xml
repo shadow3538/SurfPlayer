@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="SurfSplash" parent="Maui.SplashTheme">
+		<item name="android:windowBackground">@drawable/surf_splash</item>
+		<item name="android:windowSplashScreenBackground">@color/surf_splash_bg</item>
+		<item name="android:windowSplashScreenAnimatedIcon">@drawable/surf_splash_icon</item>
+		<item name="android:windowSplashScreenBrandingImage">@drawable/surf_wordmark</item>
+	</style>
+</resources>

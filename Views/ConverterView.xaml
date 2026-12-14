@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="SurfPlayer.Views.ConverterView"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:svc="clr-namespace:SurfPlayer.Services"
+             xmlns:vm="clr-namespace:SurfPlayer.ViewModels"
+             xmlns:ctl="clr-namespace:SurfPlayer.Controls"
+             x:DataType="vm:ConverterViewModel">
+
+	<ContentView.Resources>
+		<DataTemplate x:Key="PickRow" x:DataType="vm:PickRowVm">
+			<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="4,8">
+				<Grid.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding ToggleCommand}" />
+				</Grid.GestureRecognizers>
+				<Border StrokeThickness="0" Background="{StaticResource ThumbGradient}"
+				        WidthRequest="104" HeightRequest="62" VerticalOptions="Center">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="10" />
+					</Border.StrokeShape>
+					<Grid>
+						<ctl:IconView Glyph="play" IconColor="#66FFFFFF" WidthRequest="20" HeightRequest="20"
+						              HorizontalOptions="Center" VerticalOptions="Center" />
+						<Image Source="{Binding Thumbnail}" Aspect="AspectFill" />
+						<Border HorizontalOptions="End" VerticalOptions="End" Margin="0,0,5,5" Padding="6,2"
+						        BackgroundColor="#99000000" StrokeThickness="0">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="6" />
+							</Border.StrokeShape>
+							<Label Text="{Binding DurationText}" FontFamily="InterSemiBold" FontSize="10" TextColor="White" />
+						</Border>
+					</Grid>
+				</Border>
+				<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+					<Label Text="{Binding Title}" Style="{StaticResource BodyMedium}" FontSize="14"
+					       MaxLines="2" LineBreakMode="TailTruncation" />
+					<Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" MaxLines="1" LineBreakMode="TailTruncation" />
+				</VerticalStackLayout>
+				<Border Grid.Column="2" WidthRequest="28" HeightRequest="28" VerticalOptions="Center" StrokeThickness="2"
+				        Stroke="{DynamicResource Primary}" BackgroundColor="Transparent">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="14" />
+					</Border.StrokeShape>
+					<Border.Triggers>
+						<DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+							<Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+							<Setter Property="StrokeThickness" Value="0" />
+						</DataTrigger>
+					</Border.Triggers>
+					<ctl:IconView Glyph="check" IconColor="White" WidthRequest="16" HeightRequest="16"
+					              HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsSelected}" />
+				</Border>
+			</Grid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="SourceItemRow" x:DataType="vm:SourceRowVm">
+			<Grid ColumnDefinitions="*,Auto" Padding="0,6">
+				<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+					<Label Text="{Binding Title}" Style="{StaticResource BodyMedium}" FontSize="14"
+					       MaxLines="1" LineBreakMode="TailTruncation" />
+					<Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" />
+				</VerticalStackLayout>
+				<ctl:IconButton Grid.Column="1" Glyph="close" WidthRequest="34" HeightRequest="34" IconSize="16"
+				                Command="{Binding RemoveCommand}" VerticalOptions="Center" />
+			</Grid>
+		</DataTemplate>
+	</ContentView.Resources>
+
+	<Grid>
+
+		<ScrollView IsVisible="{Binding ShowPick}" VerticalScrollBarVisibility="Never">
+			<VerticalStackLayout Padding="20,16,20,190" Spacing="18">
+				<VerticalStackLayout Spacing="2">
+					<Label Text="{svc:Tr 'Converter'}" Style="{StaticResource LargeTitle}" />
+					<Label Text="{svc:Tr 'Control resolution, FPS, and output size'}" Style="{StaticResource Caption}" />
+				</VerticalStackLayout>
+
+				<Border Style="{StaticResource Card}" Padding="24">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="28" />
+					</Border.StrokeShape>
+					<VerticalStackLayout Spacing="16" HorizontalOptions="Center">
+						<Border StrokeThickness="0" Background="{DynamicResource AccentGradient}"
+						        WidthRequest="88" HeightRequest="88" HorizontalOptions="Center">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="30" />
+							</Border.StrokeShape>
+							<ctl:IconView Glyph="convert" IconColor="White" WidthRequest="38" HeightRequest="38"
+							              HorizontalOptions="Center" VerticalOptions="Center" />
+						</Border>
+						<Label Text="{svc:Tr 'Select the videos you want to convert'}" Style="{StaticResource Section}"
+						       HorizontalTextAlignment="Center" />
+						<Button Text="{svc:Tr 'Choose videos (multiple)'}" Command="{Binding OpenPickCommand}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<Label Text="{svc:Tr 'FEATURES'}" Style="{StaticResource Overline}" Margin="4,6,0,0" />
+				<Border Style="{StaticResource Card}" Padding="18,6">
+					<VerticalStackLayout>
+						<Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Padding="0,12">
+							<ctl:IconView Glyph="video" IconColor="{DynamicResource Primary}" WidthRequest="22" HeightRequest="22" />
+							<Label Grid.Column="1" Text="{svc:Tr 'Reduce file size by lowering resolution and FPS'}" VerticalOptions="Center" />
+						</Grid>
+						<Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" Padding="0,12">
+							<ctl:IconView Glyph="cut" IconColor="{DynamicResource Primary}" WidthRequest="22" HeightRequest="22" />
+							<Label Grid.Column="1" Text="{svc:Tr 'Trim videos or extract audio only'}" VerticalOptions="Center" />
+						</Grid>
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<ScrollView IsVisible="{Binding ShowSetup}" VerticalScrollBarVisibility="Never">
+			<VerticalStackLayout Padding="20,16,20,190" Spacing="14">
+
+				<Label Text="{svc:Tr 'Converter'}" Style="{StaticResource LargeTitle}" />
+
+				<Border Style="{StaticResource Card}" Padding="16">
+					<VerticalStackLayout Spacing="8">
+						<Grid ColumnDefinitions="*,Auto">
+							<Label Text="{Binding SourceSummary}" Style="{StaticResource BodyMedium}" FontSize="14.5"
+							       MaxLines="3" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+							<Button Grid.Column="1" Text="{svc:Tr '+ Add'}" Command="{Binding OpenPickCommand}"
+							        HeightRequest="40" FontSize="13" Padding="14,0" />
+						</Grid>
+						<VerticalStackLayout IsVisible="{Binding IsBatch}" BindableLayout.ItemsSource="{Binding SourceRows}"
+						                     BindableLayout.ItemTemplate="{StaticResource SourceItemRow}" />
+						<Label Text="{svc:Tr 'The same settings apply to every selected video. Files are converted one at a time.'}"
+						       Style="{StaticResource Caption}" IsVisible="{Binding IsBatch}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding ModeChips}"
+				            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" IsVisible="{Binding IsSingle}" />
+				<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding BatchModeChips}"
+				            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" IsVisible="{Binding IsBatch}" />
+
+				<Border Style="{StaticResource Card}" Padding="18" IsVisible="{Binding IsVideoMode}">
+					<VerticalStackLayout Spacing="12">
+						<Label Text="{svc:Tr 'Resolution'}" Style="{StaticResource Overline}" />
+						<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding ResolutionChips}"
+						            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" />
+						<Label Text="FPS" Style="{StaticResource Overline}" />
+						<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding FpsChips}"
+						            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" />
+						<Label Text="{svc:Tr 'Video quality'}" Style="{StaticResource Overline}" />
+						<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding QualityChips}"
+						            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" />
+
+						<Label Text="{svc:Tr 'Audio'}" Style="{StaticResource Overline}" />
+						<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding AudioChips}"
+						            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<Border Style="{StaticResource Card}" Padding="18" IsVisible="{Binding IsAudioMode}">
+					<VerticalStackLayout Spacing="12">
+						<Label Text="{svc:Tr 'Format'}" Style="{StaticResource Overline}" />
+						<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding AudioFormatChips}"
+						            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" />
+						<Label Text="{svc:Tr 'Quality'}" Style="{StaticResource Overline}" />
+						<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding AudioKbpsChips}"
+						            BindableLayout.ItemTemplate="{StaticResource ChipTemplate}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<Border Style="{StaticResource Card}" Padding="18" IsVisible="{Binding IsSingle}">
+					<VerticalStackLayout Spacing="8">
+						<Grid ColumnDefinitions="Auto,*">
+							<ctl:IconView Glyph="cut" IconColor="{DynamicResource Primary}" WidthRequest="20" HeightRequest="20" />
+							<Label Grid.Column="1" Text="{svc:Tr 'Trim (shorten duration)'}" Style="{StaticResource BodyMedium}" Margin="12,0,0,0" />
+						</Grid>
+						<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+							<Label Text="{svc:Tr 'Start'}" Style="{StaticResource Caption}" VerticalOptions="Center" WidthRequest="40" />
+							<Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding StartFraction, Mode=TwoWay}"
+							        MinimumTrackColor="{DynamicResource Primary}"
+							        MaximumTrackColor="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}"
+							        ThumbColor="{DynamicResource Primary}" />
+						</Grid>
+						<Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+							<Label Text="{svc:Tr 'End'}" Style="{StaticResource Caption}" VerticalOptions="Center" WidthRequest="40" />
+							<Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EndFraction, Mode=TwoWay}"
+							        MinimumTrackColor="{DynamicResource Primary}"
+							        MaximumTrackColor="{AppThemeBinding Light={StaticResource StrokeLight}, Dark={StaticResource StrokeDark}}"
+							        ThumbColor="{DynamicResource Primary}" />
+						</Grid>
+						<Grid ColumnDefinitions="*,*">
+							<Label Text="{Binding StartText}" FontFamily="InterSemiBold" FontSize="13.5" />
+							<Label Grid.Column="1" Text="{Binding EndText}" FontFamily="InterSemiBold" FontSize="13.5"
+							       HorizontalOptions="End" />
+						</Grid>
+						<Label Text="{Binding TrimText}" Style="{StaticResource Caption}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<Border Style="{StaticResource Card}" Padding="20" Background="{DynamicResource AccentGradient}" Stroke="Transparent">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="26" />
+					</Border.StrokeShape>
+					<VerticalStackLayout Spacing="4">
+						<Label Text="{svc:Tr 'ESTIMATED OUTPUT SIZE'}" TextColor="#CCFFFFFF" FontFamily="InterSemiBold" FontSize="12.5" />
+						<Label Text="{Binding EstimateText}" TextColor="White" FontFamily="InterBold" FontSize="34" />
+						<Label Text="{Binding SavingText}" TextColor="White" FontFamily="InterMedium" FontSize="13.5" />
+						<Label Text="{Binding DetailText}" TextColor="#CCFFFFFF" FontSize="12" Margin="0,4,0,0" />
+					</VerticalStackLayout>
+				</Border>
+
+				<Border Style="{StaticResource Card}" Padding="14" IsVisible="{Binding HasWarning}">
+					<Label Text="{Binding WarningText}" TextColor="{StaticResource Danger}" FontFamily="InterMedium" FontSize="13" />
+				</Border>
+
+				<Label Text="{svc:Tr 'Estimated size only. Actual size may vary with source audio and container overhead.'}" Style="{StaticResource Caption}" />
+
+				<Button Text="{svc:Tr 'Start conversion'}" Command="{Binding StartCommand}" />
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<VerticalStackLayout IsVisible="{Binding ShowRunning}" VerticalOptions="Center" Padding="32,0,32,100" Spacing="18">
+			<Border StrokeThickness="0" Background="{DynamicResource AccentGradient}"
+			        WidthRequest="88" HeightRequest="88" HorizontalOptions="Center">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="30" />
+				</Border.StrokeShape>
+				<ctl:IconView Glyph="convert" IconColor="White" WidthRequest="38" HeightRequest="38"
+				              HorizontalOptions="Center" VerticalOptions="Center" />
+			</Border>
+			<Label Text="{Binding ProgressText}" Style="{StaticResource LargeTitle}" FontSize="40" HorizontalTextAlignment="Center" />
+			<Label Text="{Binding RunningName}" Style="{StaticResource BodyMedium}" HorizontalTextAlignment="Center" MaxLines="2" LineBreakMode="TailTruncation" />
+			<ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Primary}" />
+			<Label Text="{Binding EtaText}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+			<Label Text="{svc:Tr 'Conversion continues in the background. Track progress in the notification.'}"
+			       Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+			<Button Text="{svc:Tr 'Continue in background'}" Command="{Binding GoHomeCommand}" />
+			<Button Text="{svc:Tr 'Cancel'}" Style="{StaticResource GhostButton}" Command="{Binding CancelCommand}" />
+		</VerticalStackLayout>
+
+		<VerticalStackLayout IsVisible="{Binding ShowDone}" VerticalOptions="Center" Padding="32,0,32,100" Spacing="16">
+			<Border StrokeThickness="0" WidthRequest="88" HeightRequest="88" HorizontalOptions="Center"
+			        Background="{DynamicResource AccentGradient}">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="30" />
+				</Border.StrokeShape>
+				<ctl:IconView Glyph="check" IconColor="White" WidthRequest="40" HeightRequest="40"
+				              HorizontalOptions="Center" VerticalOptions="Center" />
+			</Border>
+			<Label Text="{Binding ResultTitle}" Style="{StaticResource LargeTitle}" FontSize="24" HorizontalTextAlignment="Center" />
+			<Label Text="{Binding ResultDetail}" Style="{StaticResource Caption}" FontSize="14" HorizontalTextAlignment="Center" />
+			<Button Text="{svc:Tr 'Convert this video again'}" Command="{Binding AgainCommand}" Margin="0,8,0,0" />
+			<Button Text="{svc:Tr 'Choose other videos'}" Style="{StaticResource GhostButton}" Command="{Binding NewFileCommand}" />
+			<Button Text="{svc:Tr 'Go to Home'}" Style="{StaticResource GhostButton}" Command="{Binding GoHomeCommand}" />
+		</VerticalStackLayout>
+
+		<Grid IsVisible="{Binding IsPicking}" RowDefinitions="Auto,*,Auto"
+		      Background="{DynamicResource PageBg}">
+			<Grid Padding="14,16,20,8" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+				<ctl:IconButton Glyph="close" Command="{Binding ClosePickCommand}" />
+				<VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+					<Label Text="{svc:Tr 'Select videos to convert'}" Style="{StaticResource Section}" />
+					<Label Text="{Binding PickSummary}" Style="{StaticResource Caption}" />
+				</VerticalStackLayout>
+			</Grid>
+			<CollectionView Grid.Row="1" ItemsSource="{Binding PickRows}" ItemTemplate="{StaticResource PickRow}"
+			                Margin="16,0" SelectionMode="None" />
+			<Button Grid.Row="2" Text="{svc:Tr 'Add to converter'}" Command="{Binding ConfirmPickCommand}"
+			        IsEnabled="{Binding CanConfirmPick}" Margin="20,10,20,100" />
+		</Grid>
+	</Grid>
+</ContentView>
