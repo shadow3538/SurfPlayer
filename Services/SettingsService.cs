@@ -29,7 +29,7 @@ public class SettingsService
 
 	public int DecoderMode
 	{
-		get => Preferences.Get(nameof(DecoderMode), 0);
+		get => Math.Clamp(Preferences.Get(nameof(DecoderMode), 1), 1, 3);
 		set => Preferences.Set(nameof(DecoderMode), value);
 	}
 
@@ -55,6 +55,35 @@ public class SettingsService
 	{
 		get => Preferences.Get(nameof(SubtitleBackground), 0);
 		set => Preferences.Set(nameof(SubtitleBackground), value);
+	}
+
+	public int GetVideoDecoder(string key) => Math.Clamp(Preferences.Get("dec_" + Hash(key), DecoderMode), 1, 3);
+
+	public void SetVideoDecoder(string key, int mode) => Preferences.Set("dec_" + Hash(key), mode);
+
+	public string ShortcutIds
+	{
+		get => Preferences.Get(nameof(ShortcutIds), "");
+		set => Preferences.Set(nameof(ShortcutIds), value);
+	}
+
+	public bool ShortcutsVisible
+	{
+		get => Preferences.Get(nameof(ShortcutsVisible), true);
+		set => Preferences.Set(nameof(ShortcutsVisible), value);
+	}
+
+	public static string Hash(string key)
+	{
+		var h = 2166136261u;
+		foreach (var c in key) h = (h ^ c) * 16777619u;
+		return h.ToString("x8");
+	}
+
+	public bool EvenVolume
+	{
+		get => Preferences.Get(nameof(EvenVolume), false);
+		set => Preferences.Set(nameof(EvenVolume), value);
 	}
 
 	public bool AutoPip

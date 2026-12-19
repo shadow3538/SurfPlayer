@@ -43,11 +43,7 @@
 				<ctl:IconButton Grid.Column="4" IsOverlay="True" Glyph="queue" Clicked="OnQueue" />
 			</Grid>
 
-			<GraphicsView x:Name="PlayerVisual" Grid.Row="1" Margin="0,8">
-				<GraphicsView.GestureRecognizers>
-					<TapGestureRecognizer Command="{Binding TogglePlayPauseCommand}" />
-				</GraphicsView.GestureRecognizers>
-			</GraphicsView>
+			<GraphicsView x:Name="PlayerVisual" Grid.Row="1" Margin="0,8" InputTransparent="True" />
 
 			<VerticalStackLayout Grid.Row="2" Spacing="14">
 				<VerticalStackLayout Spacing="4">

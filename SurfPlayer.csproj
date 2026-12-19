@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0-android</TargetFramework>
+		<TargetFramework>net11.0-android</TargetFramework>
 		<OutputType>Exe</OutputType>
 		<RootNamespace>SurfPlayer</RootNamespace>
 		<UseMaui>true</UseMaui>
@@ -12,8 +12,8 @@
 
 		<ApplicationTitle>Surf Player</ApplicationTitle>
 		<ApplicationId>com.surfplayer.localplayer</ApplicationId>
-		<ApplicationDisplayVersion>0.9.1</ApplicationDisplayVersion>
-		<ApplicationVersion>10</ApplicationVersion>
+		<ApplicationDisplayVersion>0.13.0</ApplicationDisplayVersion>
+		<ApplicationVersion>14</ApplicationVersion>
 
 		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 
@@ -25,8 +25,6 @@
 
 	<PropertyGroup Condition="'$(Configuration)'=='Release'">
 		<AndroidLinkMode>SdkOnly</AndroidLinkMode>
-		<RunAOTCompilation>false</RunAOTCompilation>
-		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
 		<TieredPGO>false</TieredPGO>
 		<AndroidUseAapt2>true</AndroidUseAapt2>
 		<DebugSymbols>false</DebugSymbols>
@@ -44,7 +42,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
 		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />

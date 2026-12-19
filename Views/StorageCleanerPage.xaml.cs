@@ -137,8 +137,8 @@ public partial class StorageCleanerPage : ContentPage
 		if (chosen.Count == 0) return;
 
 		var losesAll = _duplicates && _rows.GroupBy(r => r.Group).Any(g => g.All(r => r.IsChecked));
-		if (losesAll && !await DisplayAlertAsync("No copy will be left",
-			"Every copy of at least one file is ticked. Continue?", "Continue", "Cancel"))
+		if (losesAll && !await Dialogs.ConfirmAsync("No copy will be left",
+			"Every copy of at least one file is ticked. Continue?", "Continue", "Cancel", DialogTone.Danger))
 			return;
 
 		try

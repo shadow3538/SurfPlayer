@@ -12,13 +12,14 @@
              Shell.TabBarIsVisible="False">
 
 	<ContentPage.Resources>
+		<Color x:Key="Blue">#6CB7FF</Color>
 		<LinearGradientBrush x:Key="TopScrim" StartPoint="0,0" EndPoint="0,1">
-			<GradientStop Color="#CC000000" Offset="0.0" />
+			<GradientStop Color="#B3000000" Offset="0.0" />
 			<GradientStop Color="#00000000" Offset="1.0" />
 		</LinearGradientBrush>
 		<LinearGradientBrush x:Key="BottomScrim" StartPoint="0,0" EndPoint="0,1">
 			<GradientStop Color="#00000000" Offset="0.0" />
-			<GradientStop Color="#E6000000" Offset="1.0" />
+			<GradientStop Color="#CC000000" Offset="1.0" />
 		</LinearGradientBrush>
 
 		<DataTemplate x:Key="PChip" x:DataType="models:ChipVm">
@@ -32,21 +33,104 @@
 				<Label Text="{Binding Label}" TextColor="White" FontFamily="InterSemiBold" FontSize="13" />
 				<Border.Triggers>
 					<DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-						<Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+						<Setter Property="Background" Value="#4F9BE8" />
 					</DataTrigger>
 				</Border.Triggers>
 			</Border>
 		</DataTemplate>
 
-		<DataTemplate x:Key="PTrack" x:DataType="models:ChipVm">
-			<Grid ColumnDefinitions="*,Auto" Padding="4,12" ColumnSpacing="10">
+		<DataTemplate x:Key="PRadio" x:DataType="models:ChipVm">
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="18" Padding="2,13">
 				<Grid.GestureRecognizers>
 					<TapGestureRecognizer Command="{Binding TapCommand}" />
 				</Grid.GestureRecognizers>
-				<Label Text="{Binding Label}" TextColor="White" FontFamily="InterMedium" FontSize="14"
+				<Grid WidthRequest="26" HeightRequest="26" VerticalOptions="Center">
+					<Ellipse Stroke="#8C94A3" StrokeThickness="2" />
+					<Ellipse Stroke="{StaticResource Blue}" StrokeThickness="2.5" IsVisible="{Binding IsSelected}" />
+					<Ellipse Fill="{StaticResource Blue}" WidthRequest="14" HeightRequest="14" IsVisible="{Binding IsSelected}" />
+				</Grid>
+				<Label Grid.Column="1" Text="{Binding Label}" TextColor="White" FontFamily="InterMedium" FontSize="17"
 				       MaxLines="2" LineBreakMode="TailTruncation" VerticalOptions="Center" />
-				<ctl:IconView Grid.Column="1" Glyph="check" IconColor="{DynamicResource Accent}"
-				              WidthRequest="20" HeightRequest="20" IsVisible="{Binding IsSelected}" />
+			</Grid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="PCheck" x:DataType="models:ChipVm">
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="14,12">
+				<Grid.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</Grid.GestureRecognizers>
+				<ctl:IconView Glyph="box" IconColor="#8C94A3" WidthRequest="26" HeightRequest="26" />
+				<ctl:IconView Glyph="box_check" IconColor="{StaticResource Blue}" WidthRequest="26" HeightRequest="26"
+				              IsVisible="{Binding IsSelected}" />
+				<Label Grid.Column="1" Text="{Binding Label}" TextColor="White" FontFamily="InterMedium" FontSize="17"
+				       MaxLines="2" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+			</Grid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="PRow" x:DataType="models:ChipVm">
+			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="2,13">
+				<Grid.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</Grid.GestureRecognizers>
+				<ctl:IconView Glyph="{Binding Glyph}" IconColor="White" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
+				<Label Grid.Column="1" Text="{Binding Label}" TextColor="White" FontFamily="InterMedium" FontSize="16" VerticalOptions="Center" />
+				<Grid.Triggers>
+					<DataTrigger TargetType="Grid" Binding="{Binding IsSelected}" Value="True">
+						<Setter Property="BackgroundColor" Value="#1F6CB7FF" />
+					</DataTrigger>
+				</Grid.Triggers>
+			</Grid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="MoreItem" x:DataType="models:ChipVm">
+			<VerticalStackLayout FlexLayout.Basis="25%" Spacing="8" Padding="0,0,0,14">
+				<VerticalStackLayout.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</VerticalStackLayout.GestureRecognizers>
+				<Grid WidthRequest="54" HeightRequest="54" HorizontalOptions="Center">
+					<Ellipse Stroke="#59FFFFFF" StrokeThickness="1.5" />
+					<ctl:IconView Glyph="{Binding Glyph}" IconColor="White" WidthRequest="24" HeightRequest="24" />
+				</Grid>
+				<Label Text="{Binding Label}" TextColor="White" FontSize="12" HorizontalTextAlignment="Center" MaxLines="2" />
+			</VerticalStackLayout>
+		</DataTemplate>
+
+		<DataTemplate x:Key="ShortcutCircle" x:DataType="vm:ShortcutVm">
+			<Grid WidthRequest="46" HeightRequest="46" Margin="0,0,12,0">
+				<Grid.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</Grid.GestureRecognizers>
+				<Ellipse Fill="#80000000" />
+				<ctl:IconView Glyph="{Binding Glyph}" IconColor="{Binding IconColor}" WidthRequest="24" HeightRequest="24"
+				              IsVisible="{Binding HasGlyph}" />
+				<Label Text="{Binding Text}" TextColor="{Binding IconColor}" FontFamily="InterBold" FontSize="15"
+				       HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding HasText}" />
+			</Grid>
+		</DataTemplate>
+
+		<DataTemplate x:Key="ShortcutLabeled" x:DataType="vm:ShortcutVm">
+			<VerticalStackLayout WidthRequest="84" Spacing="6">
+				<VerticalStackLayout.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</VerticalStackLayout.GestureRecognizers>
+				<Grid WidthRequest="46" HeightRequest="46" HorizontalOptions="Center">
+					<Ellipse Fill="#80000000" />
+					<ctl:IconView Glyph="{Binding Glyph}" IconColor="{Binding IconColor}" WidthRequest="24" HeightRequest="24"
+					              IsVisible="{Binding HasGlyph}" />
+					<Label Text="{Binding Text}" TextColor="{Binding IconColor}" FontFamily="InterBold" FontSize="15"
+					       HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding HasText}" />
+				</Grid>
+				<Label Text="{Binding Label}" TextColor="White" FontSize="12" HorizontalTextAlignment="Center" MaxLines="2" />
+			</VerticalStackLayout>
+		</DataTemplate>
+
+		<DataTemplate x:Key="ChecklistItem" x:DataType="vm:ShortcutVm">
+			<Grid FlexLayout.Basis="50%" ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="0,10">
+				<Grid.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding TapCommand}" />
+				</Grid.GestureRecognizers>
+				<CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}" Color="{StaticResource Blue}" VerticalOptions="Center" />
+				<Label Grid.Column="1" Text="{Binding Label}" TextColor="White" FontSize="15" VerticalOptions="Center" MaxLines="2" />
 			</Grid>
 		</DataTemplate>
 	</ContentPage.Resources>
@@ -59,9 +143,6 @@
 
 		<ctl:GestureSurface x:Name="Gestures" IsVisible="{Binding GesturesEnabled}" />
 
-		<Button Text="Save A-B clip" IsVisible="{Binding CanSaveClip}" Command="{Binding SaveClipCommand}"
-		        HorizontalOptions="Center" VerticalOptions="Start" Margin="0,88,0,0" />
-
 		<BoxView Color="Transparent" IsVisible="{Binding IsLocked}">
 			<BoxView.GestureRecognizers>
 				<TapGestureRecognizer Tapped="OnLockedTap" />
@@ -69,29 +150,58 @@
 		</BoxView>
 
 		<Grid IsVisible="{Binding ShowOverlay}" InputTransparent="True" CascadeInputTransparent="False"
-		      RowDefinitions="Auto,*,Auto">
+		      RowDefinitions="Auto,Auto,*,Auto">
 
-			<Grid Background="{StaticResource TopScrim}" Padding="26,14,26,34"
-			      ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-				<ctl:IconButton IsOverlay="True" Glyph="back" Command="{Binding BackCommand}" />
-				<Label Grid.Column="1" Text="{Binding Title}" TextColor="White" FontFamily="InterSemiBold" FontSize="16"
-				       MaxLines="1" LineBreakMode="TailTruncation" VerticalOptions="Center" Margin="6,0" />
-				<Border Grid.Column="2" StrokeThickness="0" Background="#40000000" Padding="12,0" HeightRequest="42"
-				        VerticalOptions="Center">
-					<Border.StrokeShape>
-						<RoundRectangle CornerRadius="21" />
-					</Border.StrokeShape>
-					<Border.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding CycleDecoderCommand}" />
-					</Border.GestureRecognizers>
-					<Label Text="{Binding DecoderLabel}" TextColor="White" FontFamily="InterBold" FontSize="13" VerticalOptions="Center" />
-				</Border>
-				<ctl:IconButton Grid.Column="3" IsOverlay="True" Glyph="subtitles" Command="{Binding OpenSubtitleCommand}" />
-				<ctl:IconButton Grid.Column="4" IsOverlay="True" Glyph="track" Command="{Binding OpenAudioCommand}" />
-				<ctl:IconButton Grid.Column="5" IsOverlay="True" Glyph="more" Command="{Binding OpenMoreCommand}" />
+			<Grid Background="{StaticResource TopScrim}" Padding="26,14,26,10" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="22">
+				<ctl:IconView Glyph="back" IconColor="White" WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+					<ctl:IconView.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding BackCommand}" />
+					</ctl:IconView.GestureRecognizers>
+				</ctl:IconView>
+				<Label Grid.Column="1" Text="{Binding Title}" TextColor="White" FontFamily="InterSemiBold" FontSize="17"
+				       MaxLines="1" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+				<ctl:IconView Grid.Column="2" Glyph="track" IconColor="White" WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+					<ctl:IconView.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding OpenAudioCommand}" />
+					</ctl:IconView.GestureRecognizers>
+				</ctl:IconView>
+				<ctl:IconView Grid.Column="3" Glyph="subtitles" IconColor="White" WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+					<ctl:IconView.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding OpenSubtitleCommand}" />
+					</ctl:IconView.GestureRecognizers>
+				</ctl:IconView>
+				<Label Grid.Column="4" Text="{Binding DecoderLabel}" TextColor="White" FontFamily="InterBold" FontSize="15"
+				       VerticalOptions="Center" Padding="6">
+					<Label.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding OpenDecoderDialogCommand}" />
+					</Label.GestureRecognizers>
+				</Label>
+				<ctl:IconView Grid.Column="5" Glyph="more" IconColor="White" WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+					<ctl:IconView.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding OpenMoreCommand}" />
+					</ctl:IconView.GestureRecognizers>
+				</ctl:IconView>
 			</Grid>
 
-			<VerticalStackLayout Grid.Row="2" Background="{StaticResource BottomScrim}" Padding="26,34,26,14" Spacing="6">
+			<Grid Grid.Row="1" IsVisible="{Binding ShortcutsVisible}" Padding="26,6,0,0" ColumnDefinitions="*,Auto">
+				<ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding ShortcutsCollapsed}">
+					<HorizontalStackLayout BindableLayout.ItemsSource="{Binding CompactShortcuts}"
+					                       BindableLayout.ItemTemplate="{StaticResource ShortcutCircle}" />
+				</ScrollView>
+				<ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding ShortcutsExpanded}">
+					<HorizontalStackLayout BindableLayout.ItemsSource="{Binding ExpandedShortcuts}"
+					                       BindableLayout.ItemTemplate="{StaticResource ShortcutLabeled}" />
+				</ScrollView>
+				<Grid Grid.Column="1" WidthRequest="34" HeightRequest="34" VerticalOptions="Start" Margin="6,6,26,0">
+					<Grid.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding ToggleShortcutRowCommand}" />
+					</Grid.GestureRecognizers>
+					<Ellipse Fill="#80000000" />
+					<ctl:IconView Glyph="chevron" IconColor="White" WidthRequest="20" HeightRequest="20" />
+				</Grid>
+			</Grid>
+
+			<VerticalStackLayout Grid.Row="3" Background="{StaticResource BottomScrim}" Padding="26,34,26,14" Spacing="10">
 				<HorizontalStackLayout HorizontalOptions="Center" Spacing="14" IsVisible="{Binding ShowFrameStep}">
 					<Border StrokeThickness="0" Background="#40000000" Padding="16,8">
 						<Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
@@ -104,36 +214,63 @@
 						<Label Text="{svc:Tr 'ফ্রেম ▶'}" TextColor="White" FontFamily="InterSemiBold" FontSize="13" />
 					</Border>
 				</HorizontalStackLayout>
+
 				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-					<Label Text="{Binding PositionText}" TextColor="White" FontFamily="InterMedium" FontSize="12.5"
-					       VerticalOptions="Center" WidthRequest="52" />
+					<Label Text="{Binding PositionText}" TextColor="White" FontFamily="InterMedium" FontSize="14"
+					       VerticalOptions="Center" WidthRequest="56" />
 					<Slider x:Name="SeekSlider" Grid.Column="1" Minimum="0" Maximum="1"
-					        MinimumTrackColor="{DynamicResource Accent}" MaximumTrackColor="#55FFFFFF" ThumbColor="White"
+					        MinimumTrackColor="{StaticResource Blue}" MaximumTrackColor="#55FFFFFF" ThumbColor="{StaticResource Blue}"
 					        DragStarted="OnSeekStarted" DragCompleted="OnSeekCompleted" ValueChanged="OnSeekChanged" />
-					<Label Grid.Column="2" Text="{Binding LengthText}" TextColor="White" FontFamily="InterMedium" FontSize="12.5"
-					       VerticalOptions="Center" WidthRequest="52" HorizontalTextAlignment="End" />
+					<Label Grid.Column="2" Text="{Binding LengthText}" TextColor="White" FontFamily="InterMedium" FontSize="14"
+					       VerticalOptions="Center" WidthRequest="56" HorizontalTextAlignment="End" />
 				</Grid>
 
 				<Grid ColumnDefinitions="*,Auto,*">
-					<HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-						<ctl:IconButton IsOverlay="True" Glyph="vault" Command="{Binding ToggleLockCommand}" />
+					<ctl:IconView Glyph="vault" IconColor="White" WidthRequest="30" HeightRequest="30" HorizontalOptions="Start" VerticalOptions="Center">
+						<ctl:IconView.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding ToggleLockCommand}" />
+						</ctl:IconView.GestureRecognizers>
+					</ctl:IconView>
+
+					<HorizontalStackLayout Grid.Column="1" Spacing="46" VerticalOptions="Center">
+						<ctl:IconView Glyph="replay" IconColor="White" WidthRequest="32" HeightRequest="32" IsVisible="{Binding ShowSeekButtons}">
+							<ctl:IconView.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding SeekBackCommand}" />
+							</ctl:IconView.GestureRecognizers>
+						</ctl:IconView>
+						<ctl:IconView Glyph="prev" IconColor="White" WidthRequest="38" HeightRequest="38" IsVisible="{Binding ShowPrevNext}">
+							<ctl:IconView.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding PreviousCommand}" />
+							</ctl:IconView.GestureRecognizers>
+						</ctl:IconView>
+						<ctl:IconView Glyph="{Binding PlayGlyph}" IconColor="White" WidthRequest="54" HeightRequest="54">
+							<ctl:IconView.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding TogglePlayPauseCommand}" />
+							</ctl:IconView.GestureRecognizers>
+						</ctl:IconView>
+						<ctl:IconView Glyph="next" IconColor="White" WidthRequest="38" HeightRequest="38" IsVisible="{Binding ShowPrevNext}">
+							<ctl:IconView.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding NextCommand}" />
+							</ctl:IconView.GestureRecognizers>
+						</ctl:IconView>
+						<ctl:IconView Glyph="forward" IconColor="White" WidthRequest="32" HeightRequest="32" IsVisible="{Binding ShowSeekButtons}">
+							<ctl:IconView.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding SeekForwardCommand}" />
+							</ctl:IconView.GestureRecognizers>
+						</ctl:IconView>
 					</HorizontalStackLayout>
 
-					<HorizontalStackLayout Grid.Column="1" Spacing="12" VerticalOptions="Center">
-						<ctl:IconButton IsOverlay="True" Glyph="prev" Command="{Binding PreviousCommand}"
-						                IsVisible="{Binding ShowPrevNext}" VerticalOptions="Center" />
-						<ctl:IconButton IsOverlay="True" Glyph="replay" Command="{Binding SeekBackCommand}"
-						                IsVisible="{Binding ShowSeekButtons}" VerticalOptions="Center" />
-						<ctl:IconButton IsAccent="True" Glyph="{Binding PlayGlyph}" Command="{Binding TogglePlayPauseCommand}"
-						                WidthRequest="62" HeightRequest="62" IconSize="28" VerticalOptions="Center" />
-						<ctl:IconButton IsOverlay="True" Glyph="forward" Command="{Binding SeekForwardCommand}"
-						                IsVisible="{Binding ShowSeekButtons}" VerticalOptions="Center" />
-						<ctl:IconButton IsOverlay="True" Glyph="next" Command="{Binding NextCommand}"
-						                IsVisible="{Binding ShowPrevNext}" VerticalOptions="Center" />
-					</HorizontalStackLayout>
-
-					<HorizontalStackLayout Grid.Column="2" Spacing="8" HorizontalOptions="End" VerticalOptions="Center">
-						<ctl:IconButton IsOverlay="True" Glyph="aspect" Command="{Binding CycleAspectCommand}" />
+					<HorizontalStackLayout Grid.Column="2" Spacing="26" HorizontalOptions="End" VerticalOptions="Center">
+						<ctl:IconView Glyph="aspect" IconColor="White" WidthRequest="30" HeightRequest="30">
+							<ctl:IconView.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding CycleAspectCommand}" />
+							</ctl:IconView.GestureRecognizers>
+						</ctl:IconView>
+						<ctl:IconView Glyph="pip" IconColor="White" WidthRequest="30" HeightRequest="30">
+							<ctl:IconView.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding EnterPipCommand}" />
+							</ctl:IconView.GestureRecognizers>
+						</ctl:IconView>
 					</HorizontalStackLayout>
 				</Grid>
 			</VerticalStackLayout>
@@ -149,12 +286,11 @@
 				<RoundRectangle CornerRadius="24" />
 			</Border.StrokeShape>
 			<HorizontalStackLayout Spacing="14">
-				<ctl:IconView Glyph="{Binding HudGlyph}" IconColor="White" WidthRequest="24" HeightRequest="24"
-				              VerticalOptions="Center" />
+				<ctl:IconView Glyph="{Binding HudGlyph}" IconColor="White" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
 				<VerticalStackLayout Spacing="6" VerticalOptions="Center">
 					<Label Text="{Binding HudText}" TextColor="White" FontFamily="InterSemiBold" FontSize="14" />
 					<ProgressBar Progress="{Binding HudValue}" IsVisible="{Binding HudHasBar}"
-					             ProgressColor="{DynamicResource Accent}" WidthRequest="130" />
+					             ProgressColor="{StaticResource Blue}" WidthRequest="130" />
 				</VerticalStackLayout>
 			</HorizontalStackLayout>
 		</Border>
@@ -163,107 +299,283 @@
 		                IsVisible="{Binding ShowLockIcon}" HorizontalOptions="Start" VerticalOptions="Center"
 		                Margin="34,0,0,0" WidthRequest="56" HeightRequest="56" IconSize="26" />
 
-		<BoxView Color="#80000000" IsVisible="{Binding HasSheet}">
+		<Border IsVisible="{Binding ShowResumeToast}" HorizontalOptions="Start" VerticalOptions="End" Margin="26,0,0,28"
+		        Padding="14,10,18,10" StrokeThickness="0" BackgroundColor="#B3000000">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="10" />
+			</Border.StrokeShape>
+			<HorizontalStackLayout Spacing="14">
+				<ctl:IconView Glyph="close" IconColor="White" WidthRequest="24" HeightRequest="24" VerticalOptions="Center">
+					<ctl:IconView.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding DismissResumeCommand}" />
+					</ctl:IconView.GestureRecognizers>
+				</ctl:IconView>
+				<Label Text="Continue from where you stopped." TextColor="White" FontSize="16" VerticalOptions="Center" />
+				<Label Text="START OVER" TextColor="{StaticResource Blue}" FontFamily="InterBold" FontSize="16" VerticalOptions="Center">
+					<Label.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding StartOverCommand}" />
+					</Label.GestureRecognizers>
+				</Label>
+			</HorizontalStackLayout>
+		</Border>
+
+		<Border IsVisible="{Binding HasSeekPreview}" InputTransparent="True" VerticalOptions="End" HorizontalOptions="Center"
+		        Margin="0,0,0,150" Padding="3" StrokeThickness="0" BackgroundColor="White">
+			<Image Source="{Binding SeekPreview}" WidthRequest="192" HeightRequest="108" Aspect="AspectFill" />
+		</Border>
+
+		<Border IsVisible="{Binding ShowSpeedCard}" VerticalOptions="End" Margin="34,0,34,26" Padding="18,14,14,12"
+		        StrokeThickness="0" BackgroundColor="#E6101010">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="14" />
+			</Border.StrokeShape>
+			<Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="6">
+				<Grid ColumnDefinitions="Auto,*,Auto">
+					<Grid WidthRequest="46" HeightRequest="46">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding SpeedDownCommand}" />
+						</Grid.GestureRecognizers>
+						<Ellipse Fill="#33FFFFFF" />
+						<ctl:IconView Glyph="minus" IconColor="White" WidthRequest="22" HeightRequest="22" />
+					</Grid>
+					<Border Grid.Column="1" HorizontalOptions="Center" Padding="22,8" StrokeThickness="0" BackgroundColor="#2B2B2B">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="6" />
+						</Border.StrokeShape>
+						<Border.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding EditSpeedCommand}" />
+						</Border.GestureRecognizers>
+						<HorizontalStackLayout Spacing="12">
+							<Label Text="{Binding SpeedDisplay}" TextColor="White" FontFamily="InterMedium" FontSize="34" VerticalOptions="Center" />
+							<ctl:IconView Glyph="edit" IconColor="White" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
+						</HorizontalStackLayout>
+					</Border>
+					<Grid Grid.Column="2" WidthRequest="46" HeightRequest="46">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding SpeedUpCommand}" />
+						</Grid.GestureRecognizers>
+						<Ellipse Fill="#33FFFFFF" />
+						<ctl:IconView Glyph="plus" IconColor="White" WidthRequest="22" HeightRequest="22" />
+					</Grid>
+				</Grid>
+				<Slider x:Name="SpeedSlider" Grid.Row="1" Minimum="0.25" Maximum="4" ValueChanged="OnSpeedChanged"
+				        MinimumTrackColor="White" MaximumTrackColor="#66FFFFFF" ThumbColor="White" />
+				<AbsoluteLayout Grid.Row="2" HeightRequest="22">
+					<Label Text="0.25x" TextColor="White" FontSize="14" AbsoluteLayout.LayoutBounds="0,0,-1,-1" AbsoluteLayout.LayoutFlags="XProportional" />
+					<Label Text="1.0x" TextColor="White" FontSize="14" AbsoluteLayout.LayoutBounds="0.2,0,-1,-1" AbsoluteLayout.LayoutFlags="XProportional" />
+					<Label Text="2.0x" TextColor="White" FontSize="14" AbsoluteLayout.LayoutBounds="0.47,0,-1,-1" AbsoluteLayout.LayoutFlags="XProportional" />
+					<Label Text="3.0x" TextColor="White" FontSize="14" AbsoluteLayout.LayoutBounds="0.73,0,-1,-1" AbsoluteLayout.LayoutFlags="XProportional" />
+					<Label Text="4.0x" TextColor="White" FontSize="14" AbsoluteLayout.LayoutBounds="1,0,-1,-1" AbsoluteLayout.LayoutFlags="XProportional" />
+				</AbsoluteLayout>
+				<ctl:IconView Grid.Column="1" Grid.RowSpan="3" Glyph="restore" IconColor="White" WidthRequest="34" HeightRequest="34"
+				              Margin="14,0,4,0" VerticalOptions="End">
+					<ctl:IconView.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding SpeedResetCommand}" />
+					</ctl:IconView.GestureRecognizers>
+				</ctl:IconView>
+			</Grid>
+		</Border>
+
+		<BoxView Color="#8C000000" IsVisible="{Binding ShowPanel}">
 			<BoxView.GestureRecognizers>
 				<TapGestureRecognizer Command="{Binding CloseSheetCommand}" />
 			</BoxView.GestureRecognizers>
 		</BoxView>
 
-		<Border IsVisible="{Binding HasSheet}" HorizontalOptions="End" MaximumWidthRequest="390"
-		        Margin="12" Padding="20,16" StrokeThickness="0" BackgroundColor="#F5121829">
-			<Border.StrokeShape>
-				<RoundRectangle CornerRadius="28" />
-			</Border.StrokeShape>
-			<Grid RowDefinitions="Auto,*" RowSpacing="8">
-				<Grid ColumnDefinitions="*,Auto">
-					<Label Text="{Binding SheetTitle}" TextColor="White" FontFamily="InterBold" FontSize="18"
-					       VerticalOptions="Center" />
-					<ctl:IconButton Grid.Column="1" IsOverlay="True" Glyph="close" WidthRequest="36" HeightRequest="36"
-					                Command="{Binding CloseSheetCommand}" />
-				</Grid>
+		<Border IsVisible="{Binding ShowPanel}" HorizontalOptions="End" MaximumWidthRequest="400" StrokeThickness="0"
+		        BackgroundColor="#F2111111" Padding="22,18,22,12">
+			<Grid>
+				<ScrollView IsVisible="{Binding IsAudioSheet}" VerticalScrollBarVisibility="Never">
+					<VerticalStackLayout Spacing="4">
+						<Label Text="Audio Track" TextColor="White" FontFamily="InterBold" FontSize="22" Margin="0,0,0,8" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding AudioTracks}" BindableLayout.ItemTemplate="{StaticResource PRadio}" />
+						<BoxView HeightRequest="1" Color="#33FFFFFF" Margin="0,10" />
+						<Label Text="Open" TextColor="White" FontFamily="InterSemiBold" FontSize="17" Padding="0,12">
+							<Label.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding AddAudioFileCommand}" />
+							</Label.GestureRecognizers>
+						</Label>
+						<Grid ColumnDefinitions="*,Auto" Padding="0,12">
+							<Grid.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding CycleStereoCommand}" />
+							</Grid.GestureRecognizers>
+							<Label Text="Stereo mode" TextColor="White" FontFamily="InterSemiBold" FontSize="17" />
+							<Label Grid.Column="1" Text="{Binding StereoModeText}" TextColor="{StaticResource Blue}" FontSize="15" />
+						</Grid>
+						<Label Text="Synchronization" TextColor="White" FontFamily="InterSemiBold" FontSize="17" Padding="0,12,0,4" />
+						<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+							<ctl:IconButton IsOverlay="True" Glyph="minus" Command="{Binding AudioDelayMinusCommand}" />
+							<Label Grid.Column="1" Text="{Binding AudioDelayText}" TextColor="White" FontFamily="InterSemiBold" FontSize="16"
+							       HorizontalTextAlignment="Center" VerticalOptions="Center" />
+							<ctl:IconButton Grid.Column="2" IsOverlay="True" Glyph="plus" Command="{Binding AudioDelayPlusCommand}" />
+						</Grid>
+					</VerticalStackLayout>
+				</ScrollView>
 
-				<ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
-					<VerticalStackLayout Spacing="14">
-
-						<VerticalStackLayout IsVisible="{Binding IsSpeedSheet}" Spacing="10">
-							<Label Text="{Binding SpeedText}" TextColor="White" FontFamily="InterBold" FontSize="34" />
-							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding SpeedChips}"
-							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
+				<ScrollView IsVisible="{Binding IsSubtitleSheet}" VerticalScrollBarVisibility="Never">
+					<VerticalStackLayout Spacing="6">
+						<Label Text="Subtitle" TextColor="White" FontFamily="InterBold" FontSize="22" Margin="0,0,0,8" />
+						<HorizontalStackLayout Spacing="14" Padding="0,10">
+							<HorizontalStackLayout.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding AddSubtitleFileCommand}" />
+							</HorizontalStackLayout.GestureRecognizers>
+							<ctl:IconView Glyph="folder_open" IconColor="White" WidthRequest="30" HeightRequest="30" />
+							<Label Text="Open" TextColor="White" FontFamily="InterSemiBold" FontSize="17" VerticalOptions="Center" />
+						</HorizontalStackLayout>
+						<Border Stroke="#8C94A3" StrokeThickness="1.5" Padding="0,4">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="12" />
+							</Border.StrokeShape>
+							<VerticalStackLayout BindableLayout.ItemsSource="{Binding SubTracks}" BindableLayout.ItemTemplate="{StaticResource PCheck}" />
+						</Border>
+						<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="0,14">
+							<Grid.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding ToggleSubSettingsCommand}" />
+							</Grid.GestureRecognizers>
+							<ctl:IconView Glyph="settings" IconColor="White" WidthRequest="30" HeightRequest="30" />
+							<Label Grid.Column="1" Text="Settings" TextColor="White" FontFamily="InterSemiBold" FontSize="17" VerticalOptions="Center" />
+							<ctl:IconView Grid.Column="2" Glyph="down" IconColor="White" WidthRequest="20" HeightRequest="20" />
+						</Grid>
+						<VerticalStackLayout IsVisible="{Binding SubSettingsOpen}" Spacing="10">
+							<Label Text="{svc:Tr 'সাবটাইটেল ডিলে'}" TextColor="#A0FFFFFF" FontSize="13" />
+							<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+								<ctl:IconButton IsOverlay="True" Glyph="minus" Command="{Binding SubDelayMinusCommand}" />
+								<Label Grid.Column="1" Text="{Binding SubDelayText}" TextColor="White" FontFamily="InterSemiBold" FontSize="16"
+								       HorizontalTextAlignment="Center" VerticalOptions="Center" />
+								<ctl:IconButton Grid.Column="2" IsOverlay="True" Glyph="plus" Command="{Binding SubDelayPlusCommand}" />
+							</Grid>
+							<Label Text="Position" TextColor="#A0FFFFFF" FontSize="13" />
+							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding SubPositionChips}" BindableLayout.ItemTemplate="{StaticResource PChip}" />
+							<Label Text="Background" TextColor="#A0FFFFFF" FontSize="13" />
+							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding SubBackgroundChips}" BindableLayout.ItemTemplate="{StaticResource PChip}" />
 						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</ScrollView>
 
-						<VerticalStackLayout IsVisible="{Binding IsAudioSheet}" Spacing="10">
-							<Label Text="{svc:Tr 'অডিও ট্র্যাক'}" Style="{StaticResource Overline}" TextColor="#A0FFFFFF" />
-							<VerticalStackLayout BindableLayout.ItemsSource="{Binding AudioTracks}"
-							                     BindableLayout.ItemTemplate="{StaticResource PTrack}" />
-							<Label Text="{svc:Tr 'ভলিউম বুস্ট'}" Style="{StaticResource Overline}" TextColor="#A0FFFFFF" Margin="0,8,0,0" />
-							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+				<Grid IsVisible="{Binding IsEqualizerSheet}" RowDefinitions="Auto,*">
+					<Grid ColumnDefinitions="*,*" Margin="0,0,0,10">
+						<VerticalStackLayout Spacing="8">
+							<VerticalStackLayout.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding ShowEffectTabCommand}" />
+							</VerticalStackLayout.GestureRecognizers>
+							<Label Text="Audio Effect" FontSize="18" HorizontalTextAlignment="Center" TextColor="#8C94A3">
+								<Label.Triggers>
+									<DataTrigger TargetType="Label" Binding="{Binding IsEqTabEffect}" Value="True">
+										<Setter Property="TextColor" Value="White" />
+										<Setter Property="FontFamily" Value="InterBold" />
+									</DataTrigger>
+								</Label.Triggers>
+							</Label>
+							<BoxView HeightRequest="3" Color="{StaticResource Blue}" IsVisible="{Binding IsEqTabEffect}" />
+						</VerticalStackLayout>
+						<VerticalStackLayout Grid.Column="1" Spacing="8">
+							<VerticalStackLayout.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding ShowBandsTabCommand}" />
+							</VerticalStackLayout.GestureRecognizers>
+							<Label Text="Equalizer" FontSize="18" HorizontalTextAlignment="Center" TextColor="#8C94A3">
+								<Label.Triggers>
+									<DataTrigger TargetType="Label" Binding="{Binding IsEqTabBands}" Value="True">
+										<Setter Property="TextColor" Value="White" />
+										<Setter Property="FontFamily" Value="InterBold" />
+									</DataTrigger>
+								</Label.Triggers>
+							</Label>
+							<BoxView HeightRequest="3" Color="{StaticResource Blue}" IsVisible="{Binding IsEqTabBands}" />
+						</VerticalStackLayout>
+					</Grid>
+
+					<ScrollView Grid.Row="1" IsVisible="{Binding IsEqTabEffect}" VerticalScrollBarVisibility="Never">
+						<VerticalStackLayout Spacing="12">
+							<Label Text="Volume boost" TextColor="White" FontFamily="InterSemiBold" FontSize="17" />
+							<Label Text="Automatic in the HW+ decoder. The volume can go up to 200%." TextColor="#A0FFFFFF" FontSize="13"
+							       IsVisible="{Binding CannotBoost}" />
+							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding CanBoost}">
 								<Slider Minimum="100" Maximum="200" Value="{Binding BoostPercent, Mode=TwoWay}"
-								        MinimumTrackColor="{DynamicResource Accent}" MaximumTrackColor="#55FFFFFF" ThumbColor="White" />
+								        MinimumTrackColor="{StaticResource Blue}" MaximumTrackColor="#55FFFFFF" ThumbColor="{StaticResource Blue}" />
 								<Label Grid.Column="1" Text="{Binding BoostText}" TextColor="White" FontFamily="InterSemiBold"
 								       VerticalOptions="Center" WidthRequest="50" HorizontalTextAlignment="End" />
 							</Grid>
-							<Label Text="{svc:Tr 'অডিও ডিলে'}" Style="{StaticResource Overline}" TextColor="#A0FFFFFF" Margin="0,8,0,0" />
+							<Label Text="{svc:Tr 'অডিও ডিলে'}" TextColor="White" FontFamily="InterSemiBold" FontSize="17" Margin="0,10,0,0" />
 							<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
 								<ctl:IconButton IsOverlay="True" Glyph="minus" Command="{Binding AudioDelayMinusCommand}" />
-								<Label Grid.Column="1" Text="{Binding AudioDelayText}" TextColor="White" FontFamily="InterSemiBold"
-								       FontSize="16" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+								<Label Grid.Column="1" Text="{Binding AudioDelayText}" TextColor="White" FontFamily="InterSemiBold" FontSize="16"
+								       HorizontalTextAlignment="Center" VerticalOptions="Center" />
 								<ctl:IconButton Grid.Column="2" IsOverlay="True" Glyph="plus" Command="{Binding AudioDelayPlusCommand}" />
 							</Grid>
-							<Label Text="{svc:Tr 'ইকুয়ালাইজার'}" Style="{StaticResource Overline}" TextColor="#A0FFFFFF" Margin="0,8,0,0" />
-							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding EqChips}"
-							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
 						</VerticalStackLayout>
+					</ScrollView>
 
-						<VerticalStackLayout IsVisible="{Binding IsSubtitleSheet}" Spacing="10">
-							<VerticalStackLayout BindableLayout.ItemsSource="{Binding SubTracks}"
-							                     BindableLayout.ItemTemplate="{StaticResource PTrack}" />
-							<Button Text="{svc:Tr 'সাবটাইটেল ফাইল যোগ করুন'}" Command="{Binding AddSubtitleFileCommand}" Margin="0,6,0,0" />
-							<Label Text="{svc:Tr 'সাবটাইটেল ডিলে'}" Style="{StaticResource Overline}" TextColor="#A0FFFFFF" Margin="0,8,0,0" />
-							<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-								<ctl:IconButton IsOverlay="True" Glyph="minus" Command="{Binding SubDelayMinusCommand}" />
-								<Label Grid.Column="1" Text="{Binding SubDelayText}" TextColor="White" FontFamily="InterSemiBold"
-								       FontSize="16" HorizontalTextAlignment="Center" VerticalOptions="Center" />
-								<ctl:IconButton Grid.Column="2" IsOverlay="True" Glyph="plus" Command="{Binding SubDelayPlusCommand}" />
-							</Grid>
-							<Label Text="Position" Style="{StaticResource Overline}" TextColor="#A0FFFFFF" Margin="0,8,0,0" />
-							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding SubPositionChips}"
-							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
-							<Label Text="Background" Style="{StaticResource Overline}" TextColor="#A0FFFFFF" Margin="0,8,0,0" />
-							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding SubBackgroundChips}"
-							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
-						</VerticalStackLayout>
+					<Grid Grid.Row="1" IsVisible="{Binding IsEqTabBands}" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+						<HorizontalStackLayout Spacing="12">
+							<ctl:IconView Glyph="headphones" IconColor="White" WidthRequest="26" HeightRequest="26" />
+							<Label Text="{Binding OutputDeviceText}" TextColor="White" FontSize="16" VerticalOptions="Center" />
+						</HorizontalStackLayout>
+						<Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,6,0,0">
+							<ctl:IconView Glyph="equalizer" IconColor="White" WidthRequest="26" HeightRequest="26" />
+							<Label Grid.Column="1" Text="Equalizer" TextColor="White" FontFamily="InterBold" FontSize="19" VerticalOptions="Center" />
+							<Switch Grid.Column="2" IsToggled="{Binding EqEnabled, Mode=TwoWay}" OnColor="#4F9BE8" VerticalOptions="Center" />
+						</Grid>
+						<ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+							<HorizontalStackLayout BindableLayout.ItemsSource="{Binding EqChips}" BindableLayout.ItemTemplate="{StaticResource PChip}" />
+						</ScrollView>
+						<GraphicsView x:Name="BandsView" Grid.Row="3" StartInteraction="OnBandsStart" DragInteraction="OnBandsDrag"
+						              EndInteraction="OnBandsEnd" CancelInteraction="OnBandsCancel" />
+					</Grid>
+				</Grid>
 
-						<VerticalStackLayout IsVisible="{Binding IsMoreSheet}" BindableLayout.ItemsSource="{Binding MoreRows}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="models:ChipVm">
-									<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="2,13">
-										<Grid.GestureRecognizers>
-											<TapGestureRecognizer Command="{Binding TapCommand}" />
-										</Grid.GestureRecognizers>
-										<ctl:IconView Glyph="{Binding Glyph}" IconColor="White" WidthRequest="22" HeightRequest="22"
-										              VerticalOptions="Center" />
-										<Label Grid.Column="1" Text="{Binding Label}" TextColor="White" FontFamily="InterMedium"
-										       FontSize="15" VerticalOptions="Center" />
-									</Grid>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-
-						<VerticalStackLayout IsVisible="{Binding IsSleepSheet}" Spacing="10">
-							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding SleepChips}"
-							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
-						</VerticalStackLayout>
-
-						<VerticalStackLayout IsVisible="{Binding IsAspectSheet}" Spacing="10">
-							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding AspectChips}"
-							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
-						</VerticalStackLayout>
-
-						<VerticalStackLayout IsVisible="{Binding IsQueueSheet}" BindableLayout.ItemsSource="{Binding QueueRows}"
-						                     BindableLayout.ItemTemplate="{StaticResource PTrack}" />
+				<ScrollView IsVisible="{Binding IsMoreSheet}" VerticalScrollBarVisibility="Never">
+					<VerticalStackLayout Spacing="8">
+						<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding MoreRows}" BindableLayout.ItemTemplate="{StaticResource MoreItem}" />
+						<Grid ColumnDefinitions="*,Auto" Padding="0,10">
+							<Label Text="Video Display" TextColor="White" FontFamily="InterSemiBold" FontSize="19" VerticalOptions="Center" />
+							<Switch Grid.Column="1" IsToggled="{Binding VideoDisplay, Mode=TwoWay}" OnColor="#4F9BE8" />
+						</Grid>
+						<Grid ColumnDefinitions="*,Auto" Padding="0,10">
+							<Label Text="Shortcuts" TextColor="White" FontFamily="InterSemiBold" FontSize="19" VerticalOptions="Center" />
+							<Switch Grid.Column="1" IsToggled="{Binding ShortcutsVisible, Mode=TwoWay}" OnColor="#4F9BE8" />
+						</Grid>
+						<Border IsVisible="{Binding ShortcutsVisible}" StrokeThickness="0" BackgroundColor="#1E1E1E" Padding="14,6">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="6" />
+							</Border.StrokeShape>
+							<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding ChecklistShortcuts}"
+							            BindableLayout.ItemTemplate="{StaticResource ChecklistItem}" />
+						</Border>
 					</VerticalStackLayout>
 				</ScrollView>
+
+				<Grid IsVisible="{Binding IsListSheet}" RowDefinitions="Auto,*" RowSpacing="8">
+					<Label Text="{Binding SheetTitle}" TextColor="White" FontFamily="InterBold" FontSize="22" />
+					<ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
+						<VerticalStackLayout>
+							<FlexLayout Wrap="Wrap" IsVisible="{Binding IsSleepSheet}" BindableLayout.ItemsSource="{Binding SleepChips}"
+							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
+							<FlexLayout Wrap="Wrap" IsVisible="{Binding IsAspectSheet}" BindableLayout.ItemsSource="{Binding AspectChips}"
+							            BindableLayout.ItemTemplate="{StaticResource PChip}" />
+							<VerticalStackLayout IsVisible="{Binding IsQueueSheet}" BindableLayout.ItemsSource="{Binding QueueRows}"
+							                     BindableLayout.ItemTemplate="{StaticResource PCheck}" />
+							<VerticalStackLayout IsVisible="{Binding IsBookmarksSheet}" BindableLayout.ItemsSource="{Binding BookmarkRows}"
+							                     BindableLayout.ItemTemplate="{StaticResource PRow}" />
+						</VerticalStackLayout>
+					</ScrollView>
+				</Grid>
 			</Grid>
+		</Border>
+
+		<BoxView Color="#80000000" IsVisible="{Binding ShowDecoderDialog}">
+			<BoxView.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding CloseDecoderDialogCommand}" />
+			</BoxView.GestureRecognizers>
+		</BoxView>
+		<Border IsVisible="{Binding ShowDecoderDialog}" HorizontalOptions="Center" VerticalOptions="Center"
+		        WidthRequest="400" StrokeThickness="0" BackgroundColor="#2B2B2B" Padding="26,22,26,14">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="6" />
+			</Border.StrokeShape>
+			<VerticalStackLayout Spacing="6">
+				<Label Text="Select decoder" TextColor="White" FontSize="24" Margin="0,0,0,10" />
+				<VerticalStackLayout BindableLayout.ItemsSource="{Binding DecoderChips}" BindableLayout.ItemTemplate="{StaticResource PRadio}" />
+			</VerticalStackLayout>
 		</Border>
 	</Grid>
 </ContentPage>

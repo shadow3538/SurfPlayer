@@ -15,6 +15,7 @@ public partial class SettingsViewModel : ObservableObject
 	public IReadOnlyList<ChipVm> DecoderChips { get; }
 	public IReadOnlyList<ChipVm> SubSizeChips { get; }
 	public IReadOnlyList<ChipVm> SubColorChips { get; }
+	public IReadOnlyList<ChipVm> CrossfadeChips { get; }
 	public IReadOnlyList<ChipVm> SubPositionChips { get; }
 	public IReadOnlyList<ChipVm> SubBackgroundChips { get; }
 	public IReadOnlyList<ChipVm> DoubleTapChips { get; }
@@ -88,15 +89,16 @@ public partial class SettingsViewModel : ObservableObject
 
 		ThemeChips = MakeGroup(new[] { Loc.T("সিস্টেম"), Loc.T("লাইট"), Loc.T("ডার্ক") }, (int)settings.Theme, v => ThemeIndex = v);
 
-		DecoderChips = MakeGroup(new[] { Loc.T("অটো"), "HW", "HW+", "SW" }, settings.DecoderMode, v =>
+		DecoderChips = MakeGroup(new[] { "HW", "HW+", "SW" }, settings.DecoderMode - 1, v =>
 		{
-			_settings.DecoderMode = v;
-			UpdateDecoderHint(v);
+			_settings.DecoderMode = v + 1;
+			UpdateDecoderHint(v + 1);
 		});
 		UpdateDecoderHint(settings.DecoderMode);
 
 		SubSizeChips = MakeGroup(new[] { Loc.T("ছোট"), Loc.T("মাঝারি"), Loc.T("বড়") }, settings.SubtitleSize, v => _settings.SubtitleSize = v);
 		SubColorChips = MakeGroup(new[] { Loc.T("সাদা"), Loc.T("হলুদ") }, settings.SubtitleColor, v => _settings.SubtitleColor = v);
+		CrossfadeChips = MakeGroup(new[] { "Off", "3 s", "6 s", "9 s" }, Preferences.Get("CrossfadeLevel", 0), v => Preferences.Set("CrossfadeLevel", v));
 		SubPositionChips = MakeGroup(new[] { "Bottom", "Raised", "High" }, settings.SubtitlePosition, v => _settings.SubtitlePosition = v);
 		SubBackgroundChips = MakeGroup(new[] { "None", "Shaded", "Black" }, settings.SubtitleBackground, v => _settings.SubtitleBackground = v);
 
@@ -121,9 +123,8 @@ public partial class SettingsViewModel : ObservableObject
 
 	private void UpdateDecoderHint(int mode) => DecoderHint = mode switch
 	{
-		0 => Loc.T("অটো: অ্যাপ নিজে সবচেয়ে ভালোটা বেছে নেয়।"),
 		1 => Loc.T("HW: ফোনের হার্ডওয়্যার ডিকোডার। ব্যাটারি কম খায়, বেশিরভাগ ভিডিওতে ভালো।"),
-		2 => Loc.T("HW+: হার্ডওয়্যার ডিকোডার জোর করে চালায়। 4K, HEVC ও হাই-বিটরেট ভিডিও মসৃণ চলে। ফলাফল ফোনের চিপের ওপর নির্ভর করে।"),
+		2 => "HW+: hardware decoder with automatic audio boost. The volume can go up to 200%.",
 		_ => Loc.T("SW: সফটওয়্যার ডিকোডার। সবচেয়ে সামঞ্জস্যপূর্ণ, কিন্তু ভারী ভিডিওতে ধীর ও বেশি ব্যাটারি খায়।")
 	};
 
@@ -205,7 +206,7 @@ public partial class SettingsViewModel : ObservableObject
 			if (picked is null || Backups is not { } backups) return;
 			using var stream = await picked.OpenReadAsync();
 			var summary = await backups.ImportAsync(stream);
-			await Shell.Current.DisplayAlertAsync("Backup restored", summary + " Close and reopen the app to apply all settings.", "OK");
+			await Dialogs.InfoAsync("Backup restored", summary + " Close and reopen the app to apply all settings.", "OK");
 		}
 		catch (Exception ex)
 		{
@@ -218,6 +219,29 @@ public partial class SettingsViewModel : ObservableObject
 	{
 		try { await Launcher.Default.OpenAsync(new Uri(url)); } catch { }
 	}
+
+	public bool AutoUpdateCheck
+	{
+		get => UpdateChecker.Enabled;
+		set
+		{
+			UpdateChecker.Enabled = value;
+			OnPropertyChanged();
+		}
+	}
+
+	public bool EvenVolume
+	{
+		get => _settings.EvenVolume;
+		set
+		{
+			_settings.EvenVolume = value;
+			OnPropertyChanged();
+		}
+	}
+
+	[RelayCommand]
+	private Task CheckUpdateAsync() => UpdateChecker.CheckAsync(manual: true);
 
 	[RelayCommand]
 	private async Task OpenEqualizerAsync()

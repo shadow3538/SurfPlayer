@@ -90,7 +90,7 @@ public partial class RecycleBinViewModel : ObservableObject
 
 	private Task DeleteAsync(BinRowVm row) => RunAsync(async () =>
 	{
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("চিরতরে মুছবেন?"), Loc.F("“{0}” আর ফেরত পাওয়া যাবে না।", row.Title), Loc.T("মুছুন"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("চিরতরে মুছবেন?"), Loc.F("“{0}” আর ফেরত পাওয়া যাবে না।", row.Title), Loc.T("মুছুন"), Loc.T("না"), DialogTone.Danger);
 		if (!ok) return;
 		var n = await _bin.DeleteForeverAsync(row.Entries);
 		Toaster.Show(n > 0 ? Loc.T("মোছা হয়েছে") : Loc.T("মোছা যায়নি"));
@@ -101,8 +101,8 @@ public partial class RecycleBinViewModel : ObservableObject
 	{
 		var all = Rows.SelectMany(r => r.Entries).ToList();
 		if (all.Count == 0) return;
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("বিন খালি করবেন?"),
-			Loc.F("{0}টি ফাইল চিরতরে মুছে যাবে।", all.Count), Loc.T("খালি করুন"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("বিন খালি করবেন?"),
+			Loc.F("{0}টি ফাইল চিরতরে মুছে যাবে।", all.Count), Loc.T("খালি করুন"), Loc.T("না"), DialogTone.Danger);
 		if (!ok) return;
 		var n = await _bin.DeleteForeverAsync(all);
 		Toaster.Show(Loc.F("{0}টি ফাইল মোছা হয়েছে", n));

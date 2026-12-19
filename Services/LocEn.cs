@@ -501,5 +501,8 @@ public static partial class Loc
 		["ব্যাকগ্রাউন্ডে রাখুন"] = "Keep in background",
 		["হোমে যান"] = "Go home",
 		["চিরতরে মুছুন"] = "Delete forever",
+		["কীভাবে মুছতে চান?"] = "Choose how to delete",
+		["পরে রিসাইকেল বিন থেকে ফেরত আনা যাবে"] = "You can restore it later from the Recycle Bin",
+		["এখনই মুছে যাবে। এটা আর ফেরানো যাবে না"] = "Deleted right away. This can’t be undone",
 	};
 }

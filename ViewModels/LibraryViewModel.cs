@@ -580,6 +580,7 @@ public abstract partial class LibraryViewModel : ObservableObject
 		{
 			AskNotificationsOnce();
 			_engine.PlayQueue(queue, index);
+			_ = OpenNowPlayingAsync();
 			return;
 		}
 
@@ -691,8 +692,8 @@ public abstract partial class LibraryViewModel : ObservableObject
 		var models = SelectedModels();
 		if (models.Count == 0) return;
 
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("ভল্টে সরাবেন?"),
-			Loc.F("{0}টি ফাইল প্রাইভেট ভল্টে যাবে এবং গ্যালারি ও অন্য অ্যাপ থেকে লুকিয়ে যাবে।", models.Count), Loc.T("সরান"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("ভল্টে সরাবেন?"),
+			Loc.F("{0}টি ফাইল প্রাইভেট ভল্টে যাবে এবং গ্যালারি ও অন্য অ্যাপ থেকে লুকিয়ে যাবে।", models.Count), Loc.T("সরান"), Loc.T("না"), DialogTone.Primary, "vault");
 		if (!ok) return;
 
 		SetSelectMode(false);
@@ -817,7 +818,7 @@ public abstract partial class LibraryViewModel : ObservableObject
 
 	private async Task VaultSelectedFromMenuAsync(MediaItem item)
 	{
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("ভল্টে সরাবেন?"), Loc.F("“{0}” প্রাইভেট ভল্টে যাবে।", item.Title), Loc.T("সরান"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("ভল্টে সরাবেন?"), Loc.F("“{0}” প্রাইভেট ভল্টে যাবে।", item.Title), Loc.T("সরান"), Loc.T("না"), DialogTone.Primary, "vault");
 		foreach (var i in Items) i.IsChecked = false;
 		if (!ok) return;
 
@@ -838,6 +839,12 @@ public abstract partial class LibraryViewModel : ObservableObject
 		var index = Math.Max(0, queue.FindIndex(m => m.MediaStoreId == item.MediaStoreId));
 		AskNotificationsOnce();
 		_engine.PlayQueue(queue, index);
+		_ = OpenNowPlayingAsync();
+	}
+
+	private static async Task OpenNowPlayingAsync()
+	{
+		try { await Shell.Current.GoToAsync("nowplaying"); } catch { }
 	}
 
 	private void OpenGroupMenu(GroupVm group)
@@ -949,7 +956,7 @@ public abstract partial class LibraryViewModel : ObservableObject
 	{
 		if (CurrentGroup is null || !int.TryParse(CurrentGroup.Key, out var id)) return;
 
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("প্লেলিস্ট মুছবেন?"), Loc.F("“{0}” মুছে যাবে। গানগুলো ফোন থেকে মুছবে না।", CurrentGroup.Title), Loc.T("মুছুন"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("প্লেলিস্ট মুছবেন?"), Loc.F("“{0}” মুছে যাবে। গানগুলো ফোন থেকে মুছবে না।", CurrentGroup.Title), Loc.T("মুছুন"), Loc.T("না"), DialogTone.Danger);
 		if (!ok) return;
 
 		await _playlistService.DeleteAsync(id);
@@ -987,7 +994,7 @@ public abstract partial class LibraryViewModel : ObservableObject
 	{
 		var models = SelectedModels();
 		if (models.Count == 0) return;
-		await Shell.Current.DisplayAlertAsync(Loc.T("প্রপার্টি"), MediaOpsService.Describe(models), Loc.T("ঠিক আছে"));
+		await Dialogs.InfoAsync(Loc.T("প্রপার্টি"), MediaOpsService.Describe(models), Loc.T("ঠিক আছে"));
 	}
 
 	[RelayCommand]

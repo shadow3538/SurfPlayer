@@ -8,7 +8,7 @@ using SurfPlayer.Services;
 
 namespace SurfPlayer.ViewModels;
 
-public enum PlayerSheet { None, Speed, Audio, Subtitle, More, Sleep, Aspect, Queue }
+public enum PlayerSheet { None, Speed, Audio, Subtitle, More, Sleep, Aspect, Queue, Equalizer, Bookmarks }
 public enum RepeatMode { Off = 0, One = 1, All = 2 }
 public enum AspectMode { Fit = 0, Fill = 1, Stretch = 2, R16x9 = 3, R4x3 = 4 }
 
@@ -33,6 +33,25 @@ public partial class PlayerViewModel : ObservableObject
 	private MediaItem? _current;
 	private int _index;
 	private int _decoder;
+	private int _flip;
+	private FramePreview? _frames;
+
+	[ObservableProperty] [NotifyPropertyChangedFor(nameof(HasSeekPreview))] private ImageSource? _seekPreview;
+	public bool HasSeekPreview => SeekPreview is not null;
+
+	private void CycleFlip()
+	{
+		_flip = (_flip + 1) % 3;
+		Toaster.Show(_flip switch { 1 => "Mirrored", 2 => "Flipped upside down", _ => "Normal picture" });
+		ReloadPlayer();
+	}
+
+	private void ClearFrames()
+	{
+		_frames?.Dispose();
+		_frames = null;
+		SeekPreview = null;
+	}
 	private bool _started;
 	private bool _shutDown;
 	private long _posMs;
@@ -73,11 +92,12 @@ public partial class PlayerViewModel : ObservableObject
 				AspectMode.R16x9 => "16:9",
 				_ => "4:3"
 			}, 0, v => { Aspect = (AspectMode)v; });
-		DecoderChips = MakeGroup(new[] { 0, 1, 2, 3 },
-			v => v switch { 0 => Loc.T("অটো"), 1 => "HW", 2 => "HW+", _ => "SW" }, settings.DecoderMode, ApplyDecoder);
+		DecoderChips = MakeGroup(new[] { 1, 2, 3 },
+			v => v switch { 1 => "HW decoder", 2 => "HW+ decoder", _ => "SW decoder" }, settings.DecoderMode, ApplyDecoderFromDialog);
 		SleepChips = MakeGroup(new[] { 0, 15, 30, 45, 60, 90 },
 			v => v == 0 ? Loc.T("বন্ধ") : Loc.F("{0} মিনিট", v), 0, StartSleep);
 		BuildMoreRows();
+		BuildShortcuts();
 		RepeatChips = MakeGroup(new[] { 0, 1, 2 },
 			v => ((RepeatMode)v) switch { RepeatMode.Off => Loc.T("বন্ধ"), RepeatMode.One => Loc.T("একটি"), _ => Loc.T("সব") },
 			0, v => { Repeat = (RepeatMode)v; });
@@ -135,7 +155,7 @@ public partial class PlayerViewModel : ObservableObject
 	public bool ShowSeekButtons => _settings.ShowSeekButtons;
 	public bool ShowPrevNext => _settings.ShowPrevNextButtons;
 	public int DoubleTapSeconds => _settings.DoubleTapSeconds;
-	public string DecoderLabel => _decoder switch { 0 => "AUTO", 1 => "HW", 2 => "HW+", _ => "S/W" };
+	public string DecoderLabel => _decoder switch { 2 => "HW+", 3 => "SW", _ => "HW" };
 	public string AbText => MarkA is null ? Loc.T("A-B লুপ: বন্ধ") : MarkB is null ? Loc.T("A-B লুপ: A সেট হয়েছে") : Loc.T("A-B লুপ: চালু");
 
 	public bool ShowOverlay => ShowControls && !IsLocked && !IsInPip;
@@ -197,6 +217,8 @@ public partial class PlayerViewModel : ObservableObject
 		PlayerSheet.Sleep => Loc.T("স্লিপ টাইমার"),
 		PlayerSheet.Aspect => Loc.T("ভিডিও সাইজ"),
 		PlayerSheet.Queue => Loc.T("প্লেলিস্ট"),
+		PlayerSheet.Equalizer => "Equalizer",
+		PlayerSheet.Bookmarks => "Bookmarks",
 		_ => Loc.T("আরও")
 	};
 
@@ -205,6 +227,8 @@ public partial class PlayerViewModel : ObservableObject
 		OnPropertyChanged(nameof(ShowOverlay));
 		OnPropertyChanged(nameof(GesturesEnabled));
 		OnPropertyChanged(nameof(HasSheet));
+		OnPropertyChanged(nameof(ShowPanel));
+		OnPropertyChanged(nameof(ShowSpeedCard));
 	}
 
 	partial void OnShowControlsChanged(bool value) => RaiseOverlay();
@@ -228,15 +252,24 @@ public partial class PlayerViewModel : ObservableObject
 		OnPropertyChanged(nameof(IsSleepSheet));
 		OnPropertyChanged(nameof(IsAspectSheet));
 		OnPropertyChanged(nameof(IsQueueSheet));
+		OnPropertyChanged(nameof(IsEqualizerSheet));
+		OnPropertyChanged(nameof(IsBookmarksSheet));
+		OnPropertyChanged(nameof(IsListSheet));
 		OnPropertyChanged(nameof(SheetTitle));
 	}
 
-	partial void OnSpeedChanged(float value) => OnPropertyChanged(nameof(SpeedText));
+	partial void OnSpeedChanged(float value)
+	{
+		OnPropertyChanged(nameof(SpeedText));
+		OnPropertyChanged(nameof(SpeedDisplay));
+		RefreshShortcutStates();
+	}
 
 	partial void OnRepeatChanged(RepeatMode value)
 	{
 		OnPropertyChanged(nameof(RepeatGlyph));
 		OnPropertyChanged(nameof(RepeatActive));
+		RefreshShortcutStates();
 		Select(RepeatChips, (int)value);
 	}
 
@@ -251,6 +284,7 @@ public partial class PlayerViewModel : ObservableObject
 		OnPropertyChanged(nameof(AbActive));
 		OnPropertyChanged(nameof(AbText));
 		OnPropertyChanged(nameof(CanSaveClip));
+		RefreshShortcutStates();
 	}
 
 	partial void OnMarkBChanged(long? value)
@@ -263,8 +297,10 @@ public partial class PlayerViewModel : ObservableObject
 	{
 		OnPropertyChanged(nameof(BoostText));
 		if (_mp is not null)
-			_mp.Volume = (int)Math.Clamp(value, 100, 200);
+			_mp.Volume = PlayerGain();
 	}
+
+	private int PlayerGain() => (int)Math.Clamp(BoostPercent, 100, _decoder == 2 ? 200 : 100);
 
 	partial void OnAudioDelayMsChanged(int value)
 	{
@@ -294,6 +330,7 @@ public partial class PlayerViewModel : ObservableObject
 
 		_index = _session.Index;
 		var first = _session.Queue[_index];
+		_decoder = DecoderFor(first);
 		var landscape = first.Width <= 0 || first.Width >= first.Height;
 		PlayerPlatform.VideoAspect = first.Width > 0 && first.Height > 0 ? (double)first.Width / first.Height : 16.0 / 9;
 		PlayerPlatform.PipEnabled = _settings.AutoPip;
@@ -305,7 +342,8 @@ public partial class PlayerViewModel : ObservableObject
 
 		try
 		{
-			_libVlc = VlcHost.Get(VlcHost.BuildOptions(_settings));
+			_libVlc = VlcHost.Get(VlcHost.BuildOptions(_settings, _flip, _decoder == 2));
+			_boostApplied = _decoder == 2;
 			_mp = new MediaPlayer(_libVlc);
 			HookEvents(_mp);
 
@@ -406,6 +444,19 @@ public partial class PlayerViewModel : ObservableObject
 	{
 		if (_mp is null || _libVlc is null) return;
 
+		var target = _session.Queue[Math.Clamp(index, 0, _session.Queue.Count - 1)];
+		_decoder = DecoderFor(target);
+		OnPropertyChanged(nameof(DecoderLabel));
+		OnPropertyChanged(nameof(CanBoost));
+		OnPropertyChanged(nameof(CannotBoost));
+		Select(DecoderChips, _decoder);
+		if ((_decoder == 2) != _boostApplied)
+		{
+			if (_decoder != 2) BoostPercent = 100;
+			SwapPlayer(out var previousPlayer, out var previousMedia);
+			DisposeLater(previousPlayer, previousMedia);
+		}
+
 		SaveCurrent(false);
 
 		_index = Math.Clamp(index, 0, _session.Queue.Count - 1);
@@ -414,6 +465,7 @@ public partial class PlayerViewModel : ObservableObject
 
 		Title = item.Title;
 		_mediaId++;
+		ClearFrames();
 		IsSeeking = false;
 		_gestureActive = false;
 		_gestureMode = 0;
@@ -438,7 +490,7 @@ public partial class PlayerViewModel : ObservableObject
 			return;
 		}
 
-		switch (_decoder)
+		switch (_flip != 0 ? 3 : _decoder)
 		{
 			case 1:
 				media.AddOption(":avcodec-hw=any");
@@ -458,6 +510,8 @@ public partial class PlayerViewModel : ObservableObject
 		var resume = startAt ?? ResumeMs(item);
 		if (resume > 0)
 			media.AddOption(":start-time=" + (resume / 1000.0).ToString("0.###", CultureInfo.InvariantCulture));
+		if (startAt is null && resume > 0) ShowResume();
+		else DismissResume();
 
 		var old = _media;
 		_media = media;
@@ -487,9 +541,15 @@ public partial class PlayerViewModel : ObservableObject
 		if (_mp is null) return;
 
 		if (Math.Abs(Speed - 1f) > 0.001f) _mp.SetRate(Speed);
-		_mp.Volume = (int)Math.Clamp(BoostPercent, 100, 200);
+		_mp.Volume = PlayerGain();
+		if (_muted) _mp.Mute = true;
 		ApplyAspect();
 		ScheduleHide();
+		if (_nudgePending)
+		{
+			_nudgePending = false;
+			_ = Task.Delay(300).ContinueWith(_ => MainThread.BeginInvokeOnMainThread(() => SurfaceNudge?.Invoke()));
+		}
 		if (_afterReload is { } state)
 		{
 			_afterReload = null;
@@ -754,7 +814,10 @@ public partial class PlayerViewModel : ObservableObject
 	{
 		if (mode == _decoder) return;
 		_decoder = mode;
+		if (_current is not null) _settings.SetVideoDecoder(VideoKey(_current), mode);
 		OnPropertyChanged(nameof(DecoderLabel));
+		OnPropertyChanged(nameof(CanBoost));
+		OnPropertyChanged(nameof(CannotBoost));
 		Select(DecoderChips, mode);
 
 		var pos = _posMs;
@@ -763,17 +826,10 @@ public partial class PlayerViewModel : ObservableObject
 		ShowHudFor("tune", Loc.F("ডিকোডার: {0}", DecoderLabel), null);
 	}
 
-	[RelayCommand]
-	private void CycleDecoder()
-	{
-		ApplyDecoder(_decoder switch { 1 => 2, 2 => 3, _ => 1 });
-		ScheduleHide();
-	}
-
 	private void SetSpeed(int value)
 	{
 		Speed = value / 100f;
-		_mp?.SetRate(Speed);
+		ApplyRate(Speed);
 		Select(SpeedChips, value);
 		ShowHudFor("speed", SpeedText, null);
 	}
@@ -863,21 +919,13 @@ public partial class PlayerViewModel : ObservableObject
 			}) { Glyph = glyph });
 		}
 
-		Row(Loc.T("প্লেব্যাক স্পিড"), "speed", OpenSpeed);
-		Row(Loc.T("পিকচার-ইন-পিকচার"), "pip", EnterPip);
-		Row(Loc.T("স্ক্রিনশট"), "camera", TakeScreenshot);
-		Row(Loc.T("শাফল চালু/বন্ধ"), "repeat", ToggleShuffle);
-		Row(Loc.T("ভিডিও তথ্য"), "info", ShowInfo);
-		Row(Loc.T("প্লেলিস্ট"), "queue", OpenQueueSheet);
-		Row(Loc.T("স্লিপ টাইমার"), "timer", () => ActiveSheet = PlayerSheet.Sleep);
-		Row(Loc.T("ভিডিও সাইজ"), "aspect", () => ActiveSheet = PlayerSheet.Aspect);
-		Row(Loc.T("রিপিট"), "repeat", CycleRepeat);
-		Row(Loc.T("A-B লুপ"), "loop", CycleAb);
-		Row(Loc.T("নাইট মোড"), "night", ToggleNight);
-		Row(Loc.T("স্ক্রিন রোটেশন"), "rotate", CycleRotation);
-		Row(Loc.T("অডিও হিসাবে চালান"), "headphones", PlayAsAudio);
-		Row(Loc.T("শেয়ার"), "share", ShareCurrent);
-		Row(Loc.T("মুছে ফেলুন"), "delete", () => _ = DeleteCurrentAsync());
+		Row("Playing Queue", "queue", OpenQueueSheet);
+		Row("Aspect Ratio", "aspect", () => ActiveSheet = PlayerSheet.Aspect);
+		Row("Bookmark", "bookmark", OpenBookmarks);
+		Row("Cut", "cut", CutClip);
+		Row("Information", "info", ShowInfo);
+		Row("Share", "share", ShareCurrent);
+		Row("Delete", "delete", () => _ = DeleteCurrentAsync());
 		MoreRows = rows;
 	}
 
@@ -987,7 +1035,7 @@ public partial class PlayerViewModel : ObservableObject
 	private void ShowInfo()
 	{
 		if (_current is null) return;
-		_ = Shell.Current.DisplayAlertAsync(Loc.T("ভিডিও তথ্য"), MediaOpsService.Describe(new[] { _current }), Loc.T("ঠিক আছে"));
+		_ = Dialogs.InfoAsync(Loc.T("ভিডিও তথ্য"), MediaOpsService.Describe(new[] { _current }), Loc.T("ঠিক আছে"));
 	}
 
 	private void OpenQueueSheet()
@@ -1066,7 +1114,7 @@ public partial class PlayerViewModel : ObservableObject
 		if (_mp is null || _boosting || IsLocked) return;
 		_boosting = true;
 		_preBoostSpeed = Speed;
-		_mp.SetRate(2f);
+		ApplyRate(2f);
 		ShowHudFor("speed", Loc.T("২x গতি"), null);
 	}
 
@@ -1074,7 +1122,7 @@ public partial class PlayerViewModel : ObservableObject
 	{
 		if (!_boosting) return;
 		_boosting = false;
-		_mp?.SetRate(_preBoostSpeed);
+		ApplyRate(_preBoostSpeed);
 	}
 
 	[RelayCommand]
@@ -1106,59 +1154,39 @@ public partial class PlayerViewModel : ObservableObject
 		{
 			if (_settings.SubtitlePosition == v) return;
 			_settings.SubtitlePosition = v;
-			ReloadForSubtitleStyle();
+			ReloadPlayer();
 		});
 		SubBackgroundChips = MakeGroup(new[] { 0, 1, 2 }, v => backgrounds[v], _settings.SubtitleBackground, v =>
 		{
 			if (_settings.SubtitleBackground == v) return;
 			_settings.SubtitleBackground = v;
-			ReloadForSubtitleStyle();
+			ReloadPlayer();
 		});
 	}
 
-	private void ReloadForSubtitleStyle()
+	private void ReloadPlayer()
 	{
 		if (_mp is null || _current is null || _shutDown) return;
 
-		var oldPlayer = _mp;
-		var oldMedia = _media;
 		var position = _posMs;
 		var external = _externalSubtitle;
+		MediaPlayer? oldPlayer;
+		Media? oldMedia;
 		try
 		{
-			var restore = (oldPlayer.Spu, oldPlayer.AudioTrack, !IsPlaying);
-			var lib = VlcHost.Get(VlcHost.BuildOptions(_settings));
-			var player = new MediaPlayer(lib);
-
-			oldPlayer.SetPause(true);
-			_mediaId++;
-			Player = null;
-			_libVlc = lib;
-			_mp = player;
-			_media = null;
-			HookEvents(player);
-			ApplyEq();
-			Player = player;
+			var restore = (_mp.Spu, _mp.AudioTrack, !IsPlaying);
+			SwapPlayer(out oldPlayer, out oldMedia);
 			LoadIndex(_index, position, countPlay: false);
 			_externalSubtitle = external;
 			_afterReload = restore;
 		}
 		catch (Exception ex)
 		{
-			Toaster.Show("Could not change the subtitle style: " + ex.Message);
+			Toaster.Show("Could not apply the change: " + ex.Message);
 			return;
 		}
 
-		Task.Run(() =>
-		{
-			try
-			{
-				oldPlayer.Stop();
-				oldPlayer.Dispose();
-				oldMedia?.Dispose();
-			}
-			catch { }
-		});
+		DisposeLater(oldPlayer, oldMedia);
 	}
 
 	private async Task RestoreAfterReloadAsync((int Spu, int Audio, bool Paused) state)
@@ -1189,14 +1217,14 @@ public partial class PlayerViewModel : ObservableObject
 				.Where(t => t.Id != -1)
 				.Select(t => new ChipVm(TrackName(t.Id, t.Name), t.Id, SelectAudio) { IsSelected = t.Id == currentAudio })
 				.ToList();
+			((List<ChipVm>)AudioTracks).Add(new ChipVm("Disable", -1, SelectAudio) { IsSelected = currentAudio == -1 });
 
 			var subs = _mp.SpuDescription ?? Array.Empty<TrackDescription>();
 			var currentSub = _mp.Spu;
 			var list = subs
+				.Where(t => t.Id != -1)
 				.Select(t => new ChipVm(TrackName(t.Id, t.Name), t.Id, SelectSubtitle) { IsSelected = t.Id == currentSub })
 				.ToList();
-			if (list.All(c => c.Value != -1))
-				list.Insert(0, new ChipVm(Loc.T("বন্ধ"), -1, SelectSubtitle) { IsSelected = currentSub == -1 });
 			SubTracks = list;
 		}
 		catch { }
@@ -1210,6 +1238,7 @@ public partial class PlayerViewModel : ObservableObject
 
 	private void SelectSubtitle(int id)
 	{
+		if (_mp is not null && _mp.Spu == id) id = -1;
 		_mp?.SetSpu(id);
 		foreach (var c in SubTracks) c.IsSelected = c.Value == id;
 	}
@@ -1283,12 +1312,19 @@ public partial class PlayerViewModel : ObservableObject
 	{
 		if (!IsSeeking) return;
 		PositionText = FormatTime((long)(value * _lengthMs));
+		if (_current is null || _lengthMs <= 0) return;
+		var frames = _frames ??= new FramePreview(_current);
+		frames.Request((long)(value * _lengthMs), image =>
+		{
+			if (IsSeeking && ReferenceEquals(frames, _frames)) SeekPreview = image;
+		});
 	}
 
 	public void CommitSeek(double value)
 	{
 		if (_lengthMs > 0) SeekTo((long)(value * _lengthMs));
 		IsSeeking = false;
+		SeekPreview = null;
 		ScheduleHide();
 	}
 
@@ -1323,7 +1359,7 @@ public partial class PlayerViewModel : ObservableObject
 			{
 				if (!_settings.GestureVolume) { _gestureActive = false; return; }
 				_gestureMode = 3;
-				_gestureStartValue = PlayerPlatform.GetVolume();
+				_gestureStartValue = PlayerPlatform.GetVolume() + (_decoder == 2 ? (float)(BoostPercent - 100) / 100f : 0f);
 			}
 		}
 
@@ -1348,9 +1384,11 @@ public partial class PlayerViewModel : ObservableObject
 			}
 			case 3:
 			{
-				var v = Math.Clamp(_gestureStartValue + (float)(-totalY / height * 1.3), 0f, 1f);
-				PlayerPlatform.SetVolume(v);
-				ShowHudFor("volume", $"{(int)Math.Round(v * 100)}%", v);
+				var top = _decoder == 2 ? 2f : 1f;
+				var v = Math.Clamp(_gestureStartValue + (float)(-totalY / height * 1.3), 0f, top);
+				PlayerPlatform.SetVolume(Math.Min(v, 1f));
+				if (_decoder == 2) BoostPercent = 100 + Math.Max(0f, v - 1f) * 100;
+				ShowHudFor("volume", $"{(int)Math.Round(v * 100)}%", v / top);
 				break;
 			}
 		}
@@ -1410,6 +1448,7 @@ public partial class PlayerViewModel : ObservableObject
 		var eq = _eq;
 		_mp = null;
 		_libVlc = null;
+		ClearFrames();
 		_media = null;
 		_eq = null;
 

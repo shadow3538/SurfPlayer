@@ -40,9 +40,9 @@ public class RecycleBinService
 		if (!OperatingSystem.IsAndroidVersionAtLeast(30))
 			return await Permissions.RequestAsync<Permissions.StorageWrite>() == PermissionStatus.Granted;
 
-		var go = await Shell.Current.DisplayAlertAsync(Loc.T("অনুমতি দরকার"),
+		var go = await Dialogs.ConfirmAsync(Loc.T("অনুমতি দরকার"),
 			Loc.T("রিসাইকেল বিনের জন্য “সব ফাইলে অ্যাক্সেস” অনুমতি একবার চালু করতে হবে। চালু করে ব্যাক চাপুন।"),
-			Loc.T("সেটিংস খুলুন"), Loc.T("না"));
+			Loc.T("সেটিংস খুলুন"), Loc.T("না"), DialogTone.Primary, "shield");
 		var activity = Platform.CurrentActivity;
 		if (!go || activity is null) return false;
 
@@ -77,7 +77,16 @@ public class RecycleBinService
 		var toBin = Loc.T("রিসাইকেল বিনে রাখুন");
 		var forever = Loc.T("স্থায়ীভাবে মুছুন");
 
-		var choice = await Shell.Current.DisplayActionSheetAsync(Loc.F("{0} মুছবেন?", subject), Loc.T("বাতিল"), forever, toBin);
+		var picked = await Dialogs.ChoiceAsync(
+			Loc.F("{0} মুছবেন?", subject),
+			Loc.T("কীভাবে মুছতে চান?"),
+			new[]
+			{
+				new DialogOption(toBin, Loc.T("পরে রিসাইকেল বিন থেকে ফেরত আনা যাবে"), "restore", DialogTone.Primary),
+				new DialogOption(forever, Loc.T("এখনই মুছে যাবে। এটা আর ফেরানো যাবে না"), "delete", DialogTone.Danger)
+			},
+			Loc.T("বাতিল"), "delete", DialogTone.Danger);
+		var choice = picked == 0 ? toBin : picked == 1 ? forever : null;
 
 		if (choice == forever)
 		{

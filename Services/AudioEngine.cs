@@ -44,6 +44,7 @@ public partial class AudioEngine : ObservableObject
 		_eqStore = eqStore;
 		Instance = this;
 		_eqStore.Changed += () => MainThread.BeginInvokeOnMainThread(ApplyEqualizer);
+		StateChanged += () => PlayerWidget.Refresh(this);
 	}
 
 	public void ApplyEqualizer()
@@ -119,7 +120,21 @@ public partial class AudioEngine : ObservableObject
 		SaveQueue();
 	}
 
-	private void RaiseState() => StateChanged?.Invoke();
+	private bool _stateQueued;
+
+	// Play, pause, length and art changes arrive in bursts. Refreshing the notification, media
+	// session and widget for each one competes with audio start-up, so they are merged into one.
+	private void RaiseState()
+	{
+		if (_stateQueued) return;
+		_stateQueued = true;
+		_ = Task.Delay(180).ContinueWith(_ => MainThread.BeginInvokeOnMainThread(() =>
+		{
+			_stateQueued = false;
+			try { StateChanged?.Invoke(); }
+			catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+		}), TaskScheduler.Default);
+	}
 
 	private long _startOnceMs;
 
@@ -217,37 +232,178 @@ public partial class AudioEngine : ObservableObject
 
 		VlcHost.EnsureCore();
 
-		_libVlc = new LibVLC();
+		_levelled = VlcHost.EvenVolume;
+		_libVlc = VlcHost.Get(VlcHost.VolumeOptions());
 		_mp = new MediaPlayer(_libVlc);
 		ApplyEqualizer();
 
-		_mp.Playing += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
+		HookPlayer(_mp);
+	}
+
+	private void HookPlayer(MediaPlayer p)
+	{
+		p.Playing += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
 		{
+			if (!ReferenceEquals(p, _mp)) return;
 			IsPlaying = true;
-			if (_mp is not null && Math.Abs(Speed - 1f) > 0.001f) _mp.SetRate(Speed);
+			if (Math.Abs(Speed - 1f) > 0.001f) p.SetRate(Speed);
 		});
-		_mp.Paused += (_, _) => MainThread.BeginInvokeOnMainThread(() => IsPlaying = false);
-		_mp.EndReached += (_, _) => MainThread.BeginInvokeOnMainThread(OnEnded);
-		_mp.EncounteredError += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
+		p.Paused += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
 		{
+			if (ReferenceEquals(p, _mp)) IsPlaying = false;
+		});
+		p.EndReached += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
+		{
+			if (ReferenceEquals(p, _mp)) OnEnded();
+		});
+		p.EncounteredError += (_, _) => MainThread.BeginInvokeOnMainThread(() =>
+		{
+			if (!ReferenceEquals(p, _mp)) return;
 			Toaster.Show(Loc.T("এই ফাইলটি চালানো যায়নি"));
 			if (_cursor + 1 < _order.Count) Next();
 		});
-		_mp.TimeChanged += (_, e) =>
+		p.TimeChanged += (_, e) =>
 		{
 			var t = e.Time;
-			MainThread.BeginInvokeOnMainThread(() => OnTime(t));
+			MainThread.BeginInvokeOnMainThread(() =>
+			{
+				if (ReferenceEquals(p, _mp)) OnTime(t);
+			});
 		};
-		_mp.LengthChanged += (_, e) =>
+		p.LengthChanged += (_, e) =>
 		{
 			var l = e.Length;
 			MainThread.BeginInvokeOnMainThread(() =>
 			{
+				if (!ReferenceEquals(p, _mp)) return;
 				LengthMs = l;
 				LengthText = PlayerViewModel.FormatTime(l);
 				RaiseState();
 			});
 		};
+	}
+
+	private bool _levelled;
+	private bool _fading;
+	private int _baseVolume = 100;
+	private MediaPlayer? _outPlayer;
+	private Media? _outMedia;
+	private CancellationTokenSource? _fadeCts;
+
+	private static int CrossfadeMs => Preferences.Get("CrossfadeLevel", 0) * 3000;
+
+	private Media? OpenMedia(MediaItem item)
+	{
+		var media = CreateMedia(item);
+		if (media is not null && item.Kind == (int)MediaKind.Video) media.AddOption(":no-video");
+		return media;
+	}
+
+	private void StartCrossfade(int fadeMs)
+	{
+		if (_fading || _mp is null || _libVlc is null || _order.Count < 2) return;
+		var next = _cursor + 1 < _order.Count ? _cursor + 1 : (Repeat == AudioRepeat.All ? 0 : -1);
+		if (next < 0) return;
+
+		var item = _queue[_order[next]];
+		var media = OpenMedia(item);
+		if (media is null) return;
+
+		var incoming = new MediaPlayer(_libVlc);
+		HookPlayer(incoming);
+		incoming.Volume = 0;
+		if (_eq is not null) incoming.SetEqualizer(_eq);
+
+		_outPlayer = _mp;
+		_outMedia = _media;
+		_mp = incoming;
+		_media = media;
+		_cursor = next;
+		_fading = true;
+		_ended = false;
+
+		incoming.Media = media;
+		incoming.Play();
+
+		Title = item.Title;
+		Subtitle = item.Kind == (int)MediaKind.Video || string.IsNullOrEmpty(item.Artist) ? item.FolderName : item.Artist;
+		Progress = 0;
+		PositionMs = 0;
+		LengthMs = item.DurationMs;
+		PositionText = "0:00";
+		LengthText = PlayerViewModel.FormatTime(item.DurationMs);
+		ArtPath = null;
+		ArtSource = null;
+		SavePosition();
+		RaiseState();
+		_ = LoadArtAsync(item);
+
+		_fadeCts = new CancellationTokenSource();
+		_ = FadeAsync(_outPlayer, incoming, fadeMs, _fadeCts.Token);
+	}
+
+	private async Task FadeAsync(MediaPlayer outgoing, MediaPlayer incoming, int ms, CancellationToken token)
+	{
+		var steps = Math.Max(1, ms / 100);
+		try
+		{
+			for (var i = 1; i <= steps; i++)
+			{
+				await Task.Delay(100, token);
+				var p = i / (double)steps;
+				outgoing.Volume = (int)(_baseVolume * Math.Cos(p * Math.PI / 2));
+				incoming.Volume = (int)(_baseVolume * Math.Sin(p * Math.PI / 2));
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			return;
+		}
+		FinishFade();
+	}
+
+	private void FinishFade()
+	{
+		if (!_fading) return;
+		_fading = false;
+		_fadeCts?.Cancel();
+		_fadeCts = null;
+
+		var player = _outPlayer;
+		var media = _outMedia;
+		_outPlayer = null;
+		_outMedia = null;
+		if (_mp is not null) _mp.Volume = _baseVolume;
+
+		Task.Run(() =>
+		{
+			try
+			{
+				player?.Stop();
+				player?.Dispose();
+				media?.Dispose();
+			}
+			catch { }
+		});
+	}
+
+	private void RecreatePlayer()
+	{
+		var oldPlayer = _mp;
+		var oldMedia = _media;
+		_mp = null;
+		_media = null;
+		EnsurePlayer();
+		Task.Run(() =>
+		{
+			try
+			{
+				oldPlayer?.Stop();
+				oldPlayer?.Dispose();
+				oldMedia?.Dispose();
+			}
+			catch { }
+		});
 	}
 
 	private Media? CreateMedia(MediaItem item)
@@ -283,6 +439,8 @@ public partial class AudioEngine : ObservableObject
 			AudioServiceController.Start();
 		}
 		if (_mp is null) return;
+		FinishFade();
+		if (_levelled != VlcHost.EvenVolume) RecreatePlayer();
 
 		_ended = false;
 		Title = item.Title;
@@ -340,7 +498,11 @@ public partial class AudioEngine : ObservableObject
 		if (IsSeeking) return;
 		PositionMs = t;
 		if (LengthMs > 0) Progress = Math.Clamp((double)t / LengthMs, 0, 1);
-		PositionText = PlayerViewModel.FormatTime(t);
+		var shown = PlayerViewModel.FormatTime(t);
+		if (shown != PositionText) PositionText = shown;
+		var fade = CrossfadeMs;
+		if (fade > 0 && !_fading && !_restored && Repeat != AudioRepeat.One && LengthMs > fade * 3 && t > 0 && LengthMs - t <= fade)
+			StartCrossfade(fade);
 		if (Environment.TickCount64 - _lastSessionSave > 5000) SavePosition();
 	}
 
@@ -394,6 +556,7 @@ public partial class AudioEngine : ObservableObject
 	public void Pause()
 	{
 		if (_mp is null || !HasMedia) return;
+		FinishFade();
 		_mp.SetPause(true);
 	}
 
@@ -455,7 +618,7 @@ public partial class AudioEngine : ObservableObject
 
 	public void StopAndClear()
 	{
-		SavePosition();
+		FinishFade();
 		_restored = false;
 		_sleepCts?.Cancel();
 		_sleepIndex = 0;
@@ -466,7 +629,6 @@ public partial class AudioEngine : ObservableObject
 		AbandonFocus();
 
 		var mp = _mp;
-		var lib = _libVlc;
 		var media = _media;
 		_mp = null;
 		_libVlc = null;
@@ -484,6 +646,7 @@ public partial class AudioEngine : ObservableObject
 		Progress = 0;
 
 		AudioServiceController.Stop();
+		ForgetSession();
 		RaiseState();
 
 		Task.Run(() =>
@@ -493,7 +656,6 @@ public partial class AudioEngine : ObservableObject
 				mp?.Stop();
 				mp?.Dispose();
 				media?.Dispose();
-				lib?.Dispose();
 			}
 			catch { }
 		});
@@ -554,8 +716,12 @@ public partial class AudioEngine : ObservableObject
 	private static Android.Media.AudioManager? AudioManager =>
 		Android.App.Application.Context.GetSystemService(Android.Content.Context.AudioService) as Android.Media.AudioManager;
 
+	private bool _hasFocus;
+
 	private void RequestFocus()
 	{
+		if (_hasFocus) return;
+
 		var am = AudioManager;
 		if (am is null) return;
 
@@ -582,10 +748,12 @@ public partial class AudioEngine : ObservableObject
 			am.RequestAudioFocus(_focusListener, Android.Media.Stream.Music, Android.Media.AudioFocus.Gain);
 #pragma warning restore CA1422
 		}
+		_hasFocus = true;
 	}
 
 	private void AbandonFocus()
 	{
+		_hasFocus = false;
 		var am = AudioManager;
 		if (am is null) return;
 		try
@@ -601,18 +769,23 @@ public partial class AudioEngine : ObservableObject
 		switch (change)
 		{
 			case Android.Media.AudioFocus.Loss:
+				_hasFocus = false;
 				_resumeOnFocus = false;
 				Pause();
 				break;
 			case Android.Media.AudioFocus.LossTransient:
+				_hasFocus = false;
 				_resumeOnFocus = _mp?.IsPlaying == true;
 				Pause();
 				break;
 			case Android.Media.AudioFocus.LossTransientCanDuck:
-				if (_mp is not null) _mp.Volume = 35;
+				_baseVolume = 35;
+				if (_mp is not null && !_fading) _mp.Volume = _baseVolume;
 				break;
 			case Android.Media.AudioFocus.Gain:
-				if (_mp is not null) _mp.Volume = 100;
+				_hasFocus = true;
+				_baseVolume = 100;
+				if (_mp is not null && !_fading) _mp.Volume = _baseVolume;
 				if (_resumeOnFocus)
 				{
 					_resumeOnFocus = false;

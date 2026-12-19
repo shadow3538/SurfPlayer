@@ -25,6 +25,7 @@ public class AudioService : Service
 	private string? _artPath;
 	private Bitmap? _artBitmap;
 	private bool _foreground;
+	private string? _metaKey;
 
 	public override IBinder? OnBind(Intent? intent) => null;
 
@@ -206,12 +207,17 @@ public class AudioService : Service
 	{
 		if (_session is null || e is null) return;
 
-		var meta = new MediaMetadata.Builder();
-		meta.PutString(MediaMetadata.MetadataKeyTitle, e.Title);
-		meta.PutString(MediaMetadata.MetadataKeyArtist, e.Subtitle);
-		meta.PutLong(MediaMetadata.MetadataKeyDuration, e.LengthMs);
-		if (_artBitmap is not null) meta.PutBitmap(MediaMetadata.MetadataKeyAlbumArt, _artBitmap);
-		_session.SetMetadata(meta.Build());
+		var key = $"{e.Title}|{e.Subtitle}|{e.LengthMs}|{_artPath}";
+		if (key != _metaKey)
+		{
+			_metaKey = key;
+			var meta = new MediaMetadata.Builder();
+			meta.PutString(MediaMetadata.MetadataKeyTitle, e.Title);
+			meta.PutString(MediaMetadata.MetadataKeyArtist, e.Subtitle);
+			meta.PutLong(MediaMetadata.MetadataKeyDuration, e.LengthMs);
+			if (_artBitmap is not null) meta.PutBitmap(MediaMetadata.MetadataKeyAlbumArt, _artBitmap);
+			_session.SetMetadata(meta.Build());
+		}
 
 		var state = new PlaybackState.Builder();
 		state.SetActions(

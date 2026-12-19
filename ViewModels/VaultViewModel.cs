@@ -337,7 +337,7 @@ public partial class VaultViewModel : ObservableObject
 	private async Task DeleteItemAsync(VaultItem v)
 	{
 		IsMenuOpen = false;
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("চিরতরে মুছবেন?"), Loc.T("এই ভিডিও আর ফেরত পাওয়া যাবে না।"), Loc.T("মুছুন"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("চিরতরে মুছবেন?"), Loc.T("এই ভিডিও আর ফেরত পাওয়া যাবে না।"), Loc.T("মুছুন"), Loc.T("না"), DialogTone.Danger);
 		if (!ok) return;
 		await _vault.DeleteAsync(v);
 		await ReloadAsync();
@@ -416,8 +416,8 @@ public partial class VaultViewModel : ObservableObject
 		var chosen = VaultItems.Where(v => v.IsChecked).Select(v => v.Model).ToList();
 		if (chosen.Count == 0) return;
 
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("চিরতরে মুছবেন?"),
-			Loc.F("{0}টি ভিডিও আর ফেরত পাওয়া যাবে না।", chosen.Count), Loc.T("মুছুন"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("চিরতরে মুছবেন?"),
+			Loc.F("{0}টি ভিডিও আর ফেরত পাওয়া যাবে না।", chosen.Count), Loc.T("মুছুন"), Loc.T("না"), DialogTone.Danger);
 		if (!ok) return;
 
 		IsBusy = true;
@@ -520,7 +520,7 @@ public partial class VaultViewModel : ObservableObject
 	{
 		IsSettingsOpen = false;
 		if (_items.Count == 0) return;
-		var ok = await Shell.Current.DisplayAlertAsync(Loc.T("সব ফিরিয়ে আনবেন?"), Loc.F("{0}টি ভিডিও আগের ফোল্ডারে ফিরে যাবে।", _items.Count), Loc.T("ফিরিয়ে আনুন"), Loc.T("না"));
+		var ok = await Dialogs.ConfirmAsync(Loc.T("সব ফিরিয়ে আনবেন?"), Loc.F("{0}টি ভিডিও আগের ফোল্ডারে ফিরে যাবে।", _items.Count), Loc.T("ফিরিয়ে আনুন"), Loc.T("না"), DialogTone.Primary, "restore");
 		if (!ok) return;
 
 		IsBusy = true;

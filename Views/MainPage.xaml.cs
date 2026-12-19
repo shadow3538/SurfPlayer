@@ -82,10 +82,12 @@ public partial class MainPage : ContentPage
 		{
 			_hookedWindow = Window;
 			Window.Stopped += (_, _) => _vaultVm.LockNow();
+			Window.Resumed += (_, _) => _ = UpdateChecker.CheckAsync(manual: false);
 		}
 		ActivateCurrent(force: true);
 		_ = PrebuildTabsAsync();
 		_ = RestoreAudioAsync();
+		_ = CheckForUpdateAsync();
 	}
 
 	private async Task RestoreAudioAsync()
@@ -96,6 +98,12 @@ public partial class MainPage : ContentPage
 		if (!await permissions.IsGrantedAsync(SurfPlayer.Models.MediaKind.Audio)) return;
 		_restoreTried = true;
 		await _audioEngine.RestoreAsync(library);
+	}
+
+	private static async Task CheckForUpdateAsync()
+	{
+		await Task.Delay(4000);
+		await UpdateChecker.CheckAsync(manual: false);
 	}
 
 	private bool _prebuilt;

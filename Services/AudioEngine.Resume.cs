@@ -27,6 +27,12 @@ public partial class AudioEngine
 		SavePosition();
 	}
 
+	private static void ForgetSession()
+	{
+		Preferences.Remove(QueueKey);
+		Preferences.Remove(PositionKey);
+	}
+
 	private void SavePosition()
 	{
 		if (_cursor < 0 || _cursor >= _order.Count) return;

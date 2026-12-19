@@ -18,11 +18,19 @@ public static class RingtoneHelper
 
 		try
 		{
-			var choice = await Shell.Current.DisplayActionSheetAsync("Ringtone", "Cancel", null, "Use the whole song", "Cut a part");
-			if (choice != "Use the whole song" && choice != "Cut a part") return;
+			var choice = await Dialogs.ChoiceAsync(
+				"Set as ringtone",
+				item.Title,
+				new[]
+				{
+					new DialogOption("Use the whole song", "Set the full track as your phone ringtone", "audio", DialogTone.Primary),
+					new DialogOption("Cut a part", "Pick the start and end yourself, then save it", "cut", DialogTone.Neutral)
+				},
+				"Cancel", "bolt", DialogTone.Primary);
+			if (choice < 0) return;
 			if (!await EnsurePermissionAsync()) return;
 
-			if (choice == "Cut a part")
+			if (choice == 1)
 			{
 				CutTarget = item;
 				await Shell.Current.GoToAsync("ringtonecut");
@@ -47,8 +55,8 @@ public static class RingtoneHelper
 		var context = Android.App.Application.Context;
 		if (!OperatingSystem.IsAndroidVersionAtLeast(23) || Android.Provider.Settings.System.CanWrite(context)) return true;
 
-		if (await Shell.Current.DisplayAlertAsync("Permission needed",
-			"Allow Surf Player to change system settings, then try again.", "Open settings", "Cancel"))
+		if (await Dialogs.ConfirmAsync("Permission needed",
+			"Allow Surf Player to change system settings, then try again.", "Open settings", "Cancel", DialogTone.Primary, "settings"))
 		{
 			var intent = new Intent(Android.Provider.Settings.ActionManageWriteSettings,
 				Android.Net.Uri.Parse("package:" + context.PackageName));

@@ -268,6 +268,15 @@
 						</VerticalStackLayout>
 					</VerticalStackLayout>
 				</Border>
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<Grid Style="{StaticResource Row}">
+						<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+							<Label Text="Even out volume" Style="{StaticResource BodyMedium}" />
+							<Label Text="Brings loud and quiet videos closer. Applies when a video is opened again" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Switch Grid.Column="1" IsToggled="{Binding EvenVolume, Mode=TwoWay}" VerticalOptions="Center" />
+					</Grid>
+				</Border>
 			</VerticalStackLayout>
 		</DataTemplate>
 		<DataTemplate x:Key="Cat3" x:DataType="vm:SettingsViewModel">
@@ -280,8 +289,27 @@
 				<Border Style="{StaticResource Card}" Padding="8">
 					<FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding StyleTiles}" BindableLayout.ItemTemplate="{StaticResource StyleTile}" />
 				</Border>
+				<Label Text="Playback" Style="{StaticResource GroupTitle}" />
+				<Border Style="{StaticResource Card}" Padding="16,12">
+					<VerticalStackLayout Spacing="10">
+						<Label Text="Crossfade" Style="{StaticResource BodyMedium}" />
+						<Border Style="{StaticResource SegmentTrack}" StrokeShape="RoundRectangle 16">
+							<FlexLayout BindableLayout.ItemsSource="{Binding CrossfadeChips}" BindableLayout.ItemTemplate="{StaticResource Segment}" />
+						</Border>
+						<Label Text="One song fades out while the next fades in. Only for songs longer than the fade time times three." Style="{StaticResource Caption}" />
+					</VerticalStackLayout>
+				</Border>
 				<Label Text="Sound" Style="{StaticResource GroupTitle}" />
 				<Button Text="{svc:Tr 'ইকুয়ালাইজার খুলুন'}" Command="{Binding OpenEqualizerCommand}" />
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<Grid Style="{StaticResource Row}">
+						<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+							<Label Text="Even out volume" Style="{StaticResource BodyMedium}" />
+							<Label Text="Brings loud and quiet songs closer. Applies from the next song" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Switch Grid.Column="1" IsToggled="{Binding EvenVolume, Mode=TwoWay}" VerticalOptions="Center" />
+					</Grid>
+				</Border>
 			</VerticalStackLayout>
 		</DataTemplate>
 		<DataTemplate x:Key="Cat4" x:DataType="vm:SettingsViewModel">
@@ -337,6 +365,16 @@
 						</HorizontalStackLayout>
 					</VerticalStackLayout>
 				</Border>
+				<Border Style="{StaticResource Card}" Padding="16,4">
+					<Grid Style="{StaticResource Row}">
+						<VerticalStackLayout VerticalOptions="Center" Spacing="2">
+							<Label Text="Check for updates daily" Style="{StaticResource BodyMedium}" />
+							<Label Text="Checks GitHub when you open the app" Style="{StaticResource Caption}" />
+						</VerticalStackLayout>
+						<Switch Grid.Column="1" IsToggled="{Binding AutoUpdateCheck, Mode=TwoWay}" VerticalOptions="Center" />
+					</Grid>
+				</Border>
+				<Button Text="Check for updates now" Command="{Binding CheckUpdateCommand}" />
 			</VerticalStackLayout>
 		</DataTemplate>
 	</ContentView.Resources>
